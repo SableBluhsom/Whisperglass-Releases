@@ -1,0 +1,212 @@
+﻿using Dalamud.Bindings.ImGui;
+using Dalamud.Game.Command;
+using Dalamud.Plugin;
+using Dalamud.Plugin.Services;
+using System.Diagnostics;
+using System.Numerics;
+using System.Reflection;
+using Whisperglass;
+using Dalamud.Game.Text;
+using Newtonsoft.Json;
+
+using var isolated = new Scratch();
+ImGui.CreateContext();
+var io = ImGui.GetIO();
+io.DisplaySize = new Vector2(1920, 1080);
+io.DeltaTime = 1f / 60;
+io.Fonts.Build();
+T Mock<T>() where T : class => DispatchProxy.Create<T, Stub>();
+Plugin CreatePlugin() => new Plugin(Mock<IDalamudPluginInterface>(), Mock<ICommandManager>(), Mock<IObjectTable>(),
+    Mock<IChatGui>(), Mock<ICondition>(), Mock<ITargetManager>(), Mock<INotificationManager>(), Mock<IPluginLog>(), Environment.CurrentDirectory);
+using (var plugin = CreatePlugin())
+{
+    void Frame()
+    {
+        ImGui.NewFrame();
+        plugin.DrawUI();
+        ImGui.Render();
+    }
+    T Field<T>(object target, string name) => (T)target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(target)!;
+    var config = Field<Configuration>(plugin, "configuration");
+    var log = Field<ChatLog>(plugin, "chatLog");
+    var state = Field<PluginState>(plugin, "pluginState");
+    const string player = "Test Example";
+    config.MainGroup.PlayerNames.Add(player);
+    config.LockParticipants(true, null);
+    log.FlushForTests();
+    for (int i = 0; i < 100; i++)
+        log.Add(player, new ChatEntry(player, i + " " + string.Concat(Enumerable.Repeat("Some long test messages for wrapping. ", 8)), Dalamud.Game.Text.XivChatType.Say, DateTime.UtcNow.AddSeconds(i), false));
+    log.FlushForTests();
+    state.Visible = false;
+    void Command(string cmd, string args) => Stub.Commands[cmd].Handler(cmd, args);
+    Command("/wg", "");
+    Frame();
+    if (!state.Visible) throw new Exception("Main failed");
+    Command("/whisperglass", "");
+    if (state.Visible) throw new Exception("Toggle failed");
+    Command("/wg", "");
+    void Measure(string label)
+    {
+        for (int i = 0; i < 80; i++) Frame();
+        double[] values = new double[300];
+        for (int i = 0; i < values.Length; i++)
+        {
+            long start = Stopwatch.GetTimestamp();
+            Frame();
+            values[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        }
+        Array.Sort(values);
+        Console.WriteLine($"{label} median {values[149]:F3} p95 {values[284]:F3} rows {log.Drawn}");
+    }
+    Measure("Main");
+    for (uint id = 1; id <= 2; id++)
+    {
+        var pin = new Configuration.WindowConfiguration();
+        pin.PlayerNames.Add(player);
+        config.Windows.Add(id, pin);
+    }
+    Measure("Two pins + main");
+    Command("/wg", "history Test");
+    void WaitFor(Func<bool> ready)
+    {
+        var timer = Stopwatch.StartNew();
+        while (!ready())
+        {
+            if (timer.Elapsed.TotalSeconds > 10) throw new TimeoutException("View did not finish loading");
+            Frame();
+            Thread.Sleep(5);
+        }
+    }
+    var readers = Field<System.Collections.IList>(Field<HistoryWindows>(plugin, "history"), "windows");
+    WaitFor(() => readers.Count > 0 && Field<string[]>(readers[0]!, "lines").Length >= 50);
+    var historyRows = Field<PageViewport>(readers[0]!, "viewport");
+    Require(historyRows.Drawn is > 0 and < 50, "Partial-name history draws only visible rows");
+    Measure("Plus history");
+    var archive = Field<ArchiveWindow>(plugin, "archive");
+    archive.Visible = true;
+    const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+    typeof(ArchiveWindow).GetField("section", flags)!.SetValue(archive, 1);
+    typeof(ArchiveWindow).GetMethod("Search", flags)!.Invoke(archive, [0]);
+    WaitFor(() => Field<List<Message>>(archive, "results").Count >= 50);
+    Measure("Plus 50 results");
+    Command("/wg", "scenes");
+    Command("/wg", "perf");
+    Command("/wg", "resonance");
+    Measure("All");
+    void Require(bool ok, string message)
+    {
+        if (!ok) throw new Exception(message);
+        Console.WriteLine("PASS " + message);
+    }
+    var viewport = Field<PageViewport>(archive, "viewport");
+    Require(viewport.Drawn is > 0 and < 50, "Only visible search results drawn");
+    var main = Field<WhisperglassWindow>(plugin, "whisperglassWindow");
+    var windows = Field<Dictionary<int, WhisperglassWindow.PerWindowState>>(main, "perWindowState");
+    windows[1].Filter = "messages";
+    windows[2].Filter = "missing";
+    config.Windows[1].Channel = (int)XivChatType.Say;
+    config.Windows[2].Channel = (int)XivChatType.Yell;
+    config.Windows[1].Unread = 2;
+    typeof(WhisperglassWindow).GetField("unreadTarget", flags)!.SetValue(main, (uint)1);
+    Frame();
+    Require(Field<uint?>(main, "unreadTarget") == null && windows[1].Filter != windows[2].Filter &&
+        Field<List<ChatEntry>>(windows[1].View, "visible").Count > 0 &&
+        Field<List<ChatEntry>>(windows[2].View, "visible").Count == 0, "Pin filters, channels and unread navigation");
+    config.SavePreset("Test", [player], config.Windows[1], "");
+    config.LoadPreset(config.Presets["Test"], null, "");
+    Require(config.ConversationTarget("Other Example") == null && config.MainGroup.PlayerNames.Contains(player), "Preset holds speakers across target changes");
+    config.Searches["Example"] = new Configuration.SavedSearch { Term = "messages" };
+    log.Store.SaveNote(player, "sample");
+    var scene = log.Store.CreateScene("Test", player);
+    log.Recorder.SetChannel(scene, XivChatType.Party, true);
+    log.Recorder.SetChannel(scene, XivChatType.Yell, true);
+    log.Recorder.Start(scene);
+    void Post(XivChatType channel) => log.Add(player, new ChatEntry(player, "example", channel, DateTime.UtcNow, false));
+    Post(XivChatType.Party);
+    Post(XivChatType.Yell);
+    log.Recorder.Pause();
+    Post(XivChatType.Yell);
+    log.FlushForTests();
+    Require(log.Store.Transcript(scene, 0).Count == 2 && log.Rejected == 0, "Party and Yell capture with pause");
+    log.RequestContext = Field<List<Message>>(archive, "results")[0].Id;
+    WaitFor(() => readers.Count == 2 && Field<string[]>(readers[1]!, "lines").Any(line => line.StartsWith("> ")));
+    Console.WriteLine("PASS Context reader highlights the selected message");
+    Command("/wg", "profile");
+    for (int i = 0; i < 601; i++) Frame();
+    Require(Field<string>(Field<Vigil>(plugin, "vigil"), "breakdown").Contains("History"), "Profile restart with window timings");
+    var sample = Enumerable.Range(0, 50).Select(i => string.Concat(Enumerable.Repeat("Some wrapped words. ", i % 10 + 1))).ToArray();
+    var page = new PageViewport();
+    foreach (float scale in new[] { 1f, 1.25f, 1.5f })
+    {
+        io.FontGlobalScale = scale;
+        for (int step = 0; step < 8; step++)
+        {
+            ImGui.NewFrame();
+            ImGui.SetNextWindowSize(new Vector2(345, 325));
+            ImGui.Begin("Viewport");
+            ImGui.PushTextWrapPos(0);
+            if (step == 2) ImGui.SetScrollY(0);
+            if (step == 5) ImGui.SetScrollY(ImGui.GetScrollMaxY());
+            page.Begin(sample);
+            while (page.More)
+            {
+                var before = ImGui.GetCursorPosY();
+                ImGui.TextUnformatted(sample[page.First + page.Drawn]);
+                page.Record(before);
+            }
+            page.End();
+            if (step == 4 && page.First != 0) throw new Exception("Top missing");
+            ImGui.PopTextWrapPos();
+            ImGui.End();
+            ImGui.Render();
+        }
+        Require(page.First > 0 && page.First + page.Drawn == 50, $"Scrolled to last wrapped row at {scale:P0}");
+    }
+    Stub.Serialized = JsonConvert.SerializeObject(config);
+}
+if (Stub.Commands.Count != 0) throw new Exception("Commands left registered");
+using (var reloaded = CreatePlugin())
+{
+    var log = (ChatLog)typeof(Plugin).GetField("chatLog", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(reloaded)!;
+    log.FlushForTests();
+    if (log.Store.NoteFor("Test Example") != "sample" || Stub.Restored?.Windows.Count != 2 ||
+        Stub.Restored.Searches["Example"].Term != "messages" || !Stub.Restored.Presets.ContainsKey("Test"))
+        throw new Exception("Reload failed");
+    Console.WriteLine("PASS Reload with pins, notes, presets and saved searches");
+}
+ImGui.DestroyContext();
+Console.WriteLine("OK");
+
+public class Stub : DispatchProxy
+{
+    internal static readonly Dictionary<string, CommandInfo> Commands = new();
+    internal static string? Serialized;
+    internal static Configuration? Restored;
+    private object? player;
+    protected override object? Invoke(MethodInfo? method, object?[]? args)
+    {
+        var type = method!.ReturnType;
+        switch (method.Name)
+        {
+            case "GetPluginConfig" when Serialized != null: return Restored = JsonConvert.DeserializeObject<Configuration>(Serialized);
+            case "GetPluginConfigDirectory": return Directory.CreateDirectory("config").FullName;
+            case "AddHandler": Commands.Add((string)args![0]!, (CommandInfo)args[1]!); return true;
+            case "RemoveHandler": return Commands.Remove((string)args![0]!);
+            case "get_LocalPlayer": return player ??= Create(type, typeof(Stub));
+            case "get_Name": return new Dalamud.Game.Text.SeStringHandling.SeString();
+            case "get_UiBuilder": return Create(type, typeof(Stub));
+        }
+        return type == typeof(void) || !type.IsValueType ? null : Activator.CreateInstance(type);
+    }
+}
+sealed class Scratch : IDisposable
+{
+    readonly string previous = Environment.CurrentDirectory;
+    readonly DirectoryInfo folder = Directory.CreateTempSubdirectory("wg-ui-");
+    public Scratch() => Environment.CurrentDirectory = folder.FullName;
+    public void Dispose()
+    {
+        Environment.CurrentDirectory = previous;
+        folder.Delete(true);
+    }
+}

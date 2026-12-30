@@ -1,0 +1,34 @@
+# Whisperglass changelog
+
+[Installation and commands](README.md) · [GitHub releases](https://github.com/SableBluhsom/Whisperglass-Releases/releases)
+
+## 1.0.0
+
+- Added a Dalamud repository for installation and updates. Simplified the Settings footer and reorganized the documentation.
+- Reduced offscreen drawing in history and search, wrapped filtered messages, and added per-window performance measurements.
+
+## Earlier development builds
+
+| Version | Changes |
+| --- | --- |
+| 0.7.2 | Added conversation presets, per-window channel filters, and shortcuts to unread messages. |
+| 0.7.1 | Added saved searches, message context, session breaks, favorites, recent readers, and character note shortcuts. |
+| 0.7.0.3 | Added partial-name lookup and `/wg history`. Separated player history, message search, and archive management. |
+| 0.7.0.2 | Opened player history in separate read-only windows and clarified how to pause a scene. |
+| 0.7.0.1 | Added tooltips for imports, retention, backups, recovery, scene controls, and opacity. |
+| 0.7.0 | Added verified backups, recovery to a separate folder, and interrupted scene reminders. Improved archive performance and duplicate detection. |
+| 0.6.5 | Added participant locking, main window opacity controls, and bulk Snooper import. |
+| 0.6.4 | Allowed offline players to join a conversation from the archive. |
+| 0.6.3 | Added participant removal without targeting, undo for pinned conversations, and temporary target dismissal. |
+| 0.6.2 | Kept self toggles in the current window, separated close actions, and added per-speaker styling in groups. |
+| 0.6.1 | Restored the **+** button and added self shortcuts, color brightness, and per-character opacity. |
+| 0.6.0 | Introduced the Vesperglass theme, compact controls, and independent reading settings for pins. |
+| 0.5.0 | Introduced Resonance alerts, in-character and out-of-character filters, and session activity tracking. |
+| 0.4.2 | Moved archive work off the game thread, cached group conversations, and added performance diagnostics. |
+| 0.4.1 | Added channel selection for each scene. |
+| 0.4.0 | Introduced Silent Scribe with named scenes, participants, character notes, and joined multi-post replies. |
+| 0.3.2 | Added character and date filters, import previews, and message limits. |
+| 0.3.1 | Added a folder browser and separate archive storage under Documents. |
+| 0.3.0 | Introduced the searchable local archive, read-only import, linked names, bookmarks, notes, and retention. |
+| 0.2.0 | Added character styling and unread indicators to group and target windows. |
+| 0.1.0 | Established separate Whisperglass commands, settings, and window identities. |

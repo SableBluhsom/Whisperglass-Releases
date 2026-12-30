@@ -1,0 +1,9 @@
+.vs/
+.idea/
+obj/
+bin/
+*.user
+
+*.db
+*.db-*
+*.log

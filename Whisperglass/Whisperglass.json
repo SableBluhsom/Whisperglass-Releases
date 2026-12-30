@@ -1,0 +1,16 @@
+{
+  "Author": "SableBluhsom and Vielle Janlenoux",
+  "Name": "Whisperglass",
+  "Punchline": "Pin conversations and search a local roleplay archive.",
+  "Description": "Use /wg for conversations, /wg history [name] for read-only player history, /wg archive for search and imports, /wg scenes for roleplay, /wg resonance for alerts and /wg perf for backups and performance. Chat and backups are stored locally without encryption. Independent GPLv3 derivative of Snooper.",
+  "InternalName": "Whisperglass",
+  "ApplicableVersion": "any",
+  "RepoUrl": "https://github.com/SableBluhsom/Whisperglass-Releases",
+  "Tags": [
+    "chat",
+    "rp",
+    "roleplay",
+    "listener",
+    "whisperglass"
+  ]
+}
