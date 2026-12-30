@@ -266,7 +266,9 @@ class ConfigWindow : IDisposable
             ImGui.Checkbox("Autoscroll on new message", ref localConfig.autoscroll);
 
             int tone = localConfig.soundAlert.ToIdx();
-            if (audio.Select("Target message", ref tone, false))
+            if (configuration.Resonance.KeywordSoundsOnly)
+                ImGui.TextWrapped("Only keywords play sounds. Configure them in /wg resonance.");
+            else if (audio.Select("Target message", ref tone, false))
                 localConfig.soundAlert = SoundsExtensions.FromIdx(tone);
             if (audio.Error.Length > 0) ImGui.TextWrapped(audio.Error);
 

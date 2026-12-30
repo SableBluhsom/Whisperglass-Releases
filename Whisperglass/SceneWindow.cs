@@ -149,7 +149,7 @@ internal sealed class SceneWindow(ChatLog log, Configuration config, IDalamudPlu
                 ImGui.BeginDisabled(silent);
                 change |= ImGui.Checkbox("Alert on posts",ref alerts);
                 int tone = sceneNow.Sound;
-                if (alerts) change |= audio.Select("Scene sound", ref tone, true, config.Resonance.Sound);
+                if (alerts && !config.Resonance.KeywordSoundsOnly) change |= audio.Select("Scene sound", ref tone, true, config.Resonance.Sound);
                 ImGui.EndDisabled();
                 if (change) Recorder.Options(sceneNow,exclude,silent,alerts,tone);
                 bool recording = Recorder.Active?.Id == sceneNow.Id;

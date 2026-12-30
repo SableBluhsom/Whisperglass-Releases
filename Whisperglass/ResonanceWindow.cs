@@ -62,6 +62,9 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
 
     private void Keywords()
     {
+        bool only = Options.KeywordSoundsOnly;
+        if (ImGui.Checkbox("Play sounds only for keywords", ref only)) { Options.KeywordSoundsOnly = only; Changed(); }
+        if (only) ImGui.TextWrapped("Only phrases with Alert enabled can play a sound. Add a name as a phrase to hear it. Visual alerts still work.");
         bool own = Options.AlertOnOwnMatches;
         if (ImGui.Checkbox("Alert when I type a matching name or keyword", ref own)) { Options.AlertOnOwnMatches = own; Changed(); }
         bool names = Options.Names;
@@ -70,7 +73,7 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
         ImGui.SameLine();
         if (ImGui.ColorEdit3("##mention",ref tint, ImGuiColorEditFlags.NoInputs))
         { Options.NameColor = ImGui.ColorConvertFloat4ToU32(new Vector4(tint,1)); Changed(); }
-        ImGui.BeginDisabled(!names);
+        ImGui.BeginDisabled(!names || only);
         int full = Options.FullNameSound, nick = Options.NicknameSound;
         if (audio.Select("Full name", ref full, true, Options.Sound)) { Options.FullNameSound = full; Changed(); }
         if (audio.Select("Nickname", ref nick, true, Options.Sound)) { Options.NicknameSound = nick; Changed(); }
@@ -138,13 +141,14 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
         if (ImGui.Checkbox("Show notification without message text",ref pop)) { Options.Popups=pop; Changed(); }
         bool pulse = Options.Pulse;
         if (ImGui.Checkbox("Pulse matching pinned titles for two seconds",ref pulse)) { Options.Pulse=pulse; Changed(); }
-        if (audio.Select("Alert sound",ref sound,false)) { Options.Sound=sound; Changed(); }
+        if (audio.Select(Options.KeywordSoundsOnly ? "Default keyword sound" : "Alert sound",ref sound,false)) { Options.Sound=sound; Changed(); }
         ImGui.SetNextItemWidth(160);
         if (ImGui.SliderInt("Cooldown per speaker (seconds)",ref cooldown,0,120)) { Options.Cooldown=cooldown; Changed(); }
         if (ImGui.Checkbox("Quiet in combat",ref combat)) { Options.QuietCombat=combat; Changed(); }
         ImGui.SameLine();
         if (ImGui.Checkbox("Quiet during cutscenes",ref cut)) { Options.QuietCutscene=cut; Changed(); }
-        ImGui.TextWrapped("One sound per message. Character overrides come first, then names, phrases in list order, scenes, targets and the default. Mute silences all.");
+        if (Options.KeywordSoundsOnly) ImGui.TextWrapped("Keyword sounds only. The first matching phrase with a specific sound or None wins. Change this in Mentions and keywords.");
+        else ImGui.TextWrapped("One sound per message. Character overrides come first, then names, phrases in list order, scenes, targets and the default. Mute silences all.");
         ImGui.SetNextItemWidth(230);
         ImGui.InputText("Character",ref person,64); ImGui.SameLine();
         if (ImGui.Button("Use target") && targets.Target is { ObjectKind: ObjectKind.Pc } pc)
@@ -167,8 +171,8 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
             if (ImGui.Checkbox("Priority",ref priority)) { c.Priority=priority; Changed(); }
             ImGui.SameLine();
             if (ImGui.Checkbox("Mute",ref muted)) { c.Muted=muted; Changed(); }
-            ImGui.SameLine();
-            if (audio.Select("Sound",ref tone,true,Options.Sound)) { c.Sound=tone; Changed(); }
+            if (!Options.KeywordSoundsOnly) ImGui.SameLine();
+            if (!Options.KeywordSoundsOnly && audio.Select("Sound",ref tone,true,Options.Sound)) { c.Sound=tone; Changed(); }
             ImGui.SameLine();
             if (ImGui.SmallButton("Remove")) remove=name;
             ImGui.PopID();

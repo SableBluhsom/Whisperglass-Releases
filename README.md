@@ -30,13 +30,11 @@ If you already have a development copy, pause any active recording, verify a bac
 
 ## Alert sounds
 
-Open `/wg resonance` and expand **Mentions and keywords**. Choose a sound for your full name, nickname, or any phrase with **Alert** enabled. Use **Test** to preview it. Under **Notifications and priority characters**, set the default sound or override it for an individual speaker.
+Open **/wg resonance > Mentions and keywords**. Leave **Play sounds only for keywords** checked. Add a phrase, enable **Alert**, choose its sound and use **Test** to preview it. Add a name as a phrase if you want it to make a sound. Your own matches count by default.
 
-Your own messages, including outgoing tells, trigger name and keyword alerts on enabled channels. Clear **Alert when I type a matching name or keyword** to disable this. Your own matches use the selected name or keyword sound, then the default. Your cooldown is separate from other speakers. Mutes and quiet modes still apply.
+Whisperglass checks live messages in channels enabled under **Menu > Settings > Chat channels**. Window filters and scene recording selections do not narrow keyword scanning. Mutes, the IC/OOC view, quiet modes and speaker cooldowns still apply.
 
-For target messages, open **Menu > Settings**. For a scene, enable **Alert on posts** in `/wg scenes` and select a sound.
-
-One message plays at most one sound. Whisperglass checks the character first, then the full name, nickname, phrases in list order, scene, target, and global default. **Default** falls through to the next choice. **None** keeps the matching alert silent. Muting a character or scene suppresses all its alerts.
+A message plays at most one sound. The first matching alert phrase with an explicit choice wins. **None** silences the match. **Default** uses the next matching choice or the default keyword sound. Visual notifications remain available. Clear **Play sounds only for keywords** to restore the saved name, character, target and scene sound settings.
 
 The 16 original slots now play new tones. The 19 custom clips follow them in the list. Alerts and previews use the Windows default output and follow FFXIV’s Master and Sound Effects sliders and mute switches through software volume control. The System Sounds slider has no effect.
 

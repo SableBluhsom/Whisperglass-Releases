@@ -33,6 +33,7 @@ public sealed class ResonanceSettings
     public string ExtraOoc { get; set; } = "";
     public int View { get; set; }
     public bool Names { get; set; } = true;
+    public bool KeywordSoundsOnly { get; set; } = true;
     public bool AlertOnOwnMatches { get; set; } = true;
     public int FullNameSound { get; set; } = -1;
     public int NicknameSound { get; set; } = -1;
@@ -56,7 +57,7 @@ internal sealed class Resonance(Configuration config)
     private ResonanceSettings Settings => config.Resonance;
     private int generation = 1;
     private string self = "", nickname = "";
-    private readonly Dictionary<string, long> cooldown = new();
+    private readonly Dictionary<string, long> cooldown = new(), visualCooldown = new();
     internal readonly Queue<Notice> Inbox = new();
     internal readonly Dictionary<string, DateTime> Awaiting = new();
     internal readonly Dictionary<string, DateTime> Activity = new();
@@ -72,6 +73,7 @@ internal sealed class Resonance(Configuration config)
         Awaiting.Clear();
         Activity.Clear();
         cooldown.Clear();
+        visualCooldown.Clear();
         Invalidate();
     }
 
@@ -107,6 +109,7 @@ internal sealed class Resonance(Configuration config)
         entry.Marks = null;
         entry.Reason = "";
         entry.AlertSound = -1;
+        entry.KeywordSound = null;
         entry.Ooc = IsOoc(entry.Message, Settings.ExtraOoc);
         if (Settings.Names)
         {
@@ -123,7 +126,7 @@ internal sealed class Resonance(Configuration config)
         string body = entry.Message;
         var comparison = exactCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
         int pos = 0;
-        while (pos < body.Length && entry.Marks?.Count is not >= 32)
+        while (pos < body.Length)
         {
             int i = body.IndexOf(phrase, pos, comparison);
             if (i < 0) break;
@@ -132,6 +135,9 @@ internal sealed class Resonance(Configuration config)
             if (entry.Reason.Length == 0) entry.Reason = reason;
             if (reason.Length > 0 && entry.AlertSound < 0 && sound is >= 0 and <= SoundsExtensions.Last)
                 entry.AlertSound = sound;
+            if (reason == "Keyword" && (entry.KeywordSound ?? -1) < 0)
+                entry.KeywordSound = sound is >= 0 and <= SoundsExtensions.Last ? sound : -1;
+            if (entry.Marks?.Count >= 32) break;
             var marks = entry.Marks ??= new List<SpanColor>();
             int index = 0;
             while (index < marks.Count && marks[index].Start + marks[index].Length <= i) index++;
@@ -167,7 +173,7 @@ internal sealed class Resonance(Configuration config)
         var reason = e.Reason;
         if (!own && contact?.Priority == true) reason = "Priority";
         if (!own && scene?.NotifyPosts == true) reason = "Scene";
-        bool legacy = !own && target && e.Type != XivChatType.TellIncoming;
+        bool legacy = !Settings.KeywordSoundsOnly && !own && target && e.Type != XivChatType.TellIncoming;
         if (reason.Length == 0 && !legacy) return null;
         if (reason.Length > 0)
         {
@@ -175,17 +181,31 @@ internal sealed class Resonance(Configuration config)
             Inbox.Enqueue(new Notice(sender, e.Time, reason));
         }
         if ((Settings.QuietCombat && combat) || (Settings.QuietCutscene && cutscene)) return null;
-        if (cooldown.TryGetValue(sender, out long previous) && now - previous < Settings.Cooldown * 1000L) return null;
-        Sounds sound = legacy ? config.GetEffectiveAlertSound() : SoundsExtensions.FromIdx(Settings.Sound);
-        if (!own && scene is { NotifyPosts: true, Sound: >= 0 and <= SoundsExtensions.Last })
-            sound = SoundsExtensions.FromIdx(scene.Sound);
-        if (e.AlertSound >= 0) sound = SoundsExtensions.FromIdx(e.AlertSound);
-        if (!own && contact is { Sound: >= 0 and <= SoundsExtensions.Last }) sound = SoundsExtensions.FromIdx(contact.Sound);
+        var timers = Settings.KeywordSoundsOnly && e.KeywordSound == null ? visualCooldown : cooldown;
+        if (timers.TryGetValue(sender, out long previous) && now - previous < Settings.Cooldown * 1000L) return null;
+        Sounds sound;
+        if (Settings.KeywordSoundsOnly)
+        {
+            sound = e.KeywordSound switch
+            {
+                null => Sounds.None,
+                -1 => SoundsExtensions.FromIdx(Settings.Sound),
+                int choice => SoundsExtensions.FromIdx(choice)
+            };
+        }
+        else
+        {
+            sound = legacy ? config.GetEffectiveAlertSound() : SoundsExtensions.FromIdx(Settings.Sound);
+            if (!own && scene is { NotifyPosts: true, Sound: >= 0 and <= SoundsExtensions.Last })
+                sound = SoundsExtensions.FromIdx(scene.Sound);
+            if (e.AlertSound >= 0) sound = SoundsExtensions.FromIdx(e.AlertSound);
+            if (!own && contact is { Sound: >= 0 and <= SoundsExtensions.Last }) sound = SoundsExtensions.FromIdx(contact.Sound);
+        }
         bool popup = reason.Length > 0 && Settings.Popups;
         bool pulse = reason.Length > 0 && Settings.Pulse;
         if (!popup && !pulse && sound is Sounds.None or Sounds.Unknown) return null;
-        if (cooldown.Count >= 256) cooldown.Remove(cooldown.Keys.First());
-        cooldown[sender] = now;
+        if (timers.Count >= 256) timers.Remove(timers.Keys.First());
+        timers[sender] = now;
         return new Signal(reason, sound, popup, pulse);
     }
 }

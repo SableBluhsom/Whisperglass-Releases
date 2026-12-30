@@ -733,6 +733,7 @@ Check(signals.Receive(Post(a,"bridge",0),null,false,false,false,9000)?.Reason=="
     signals.Receive(new ChatEntry(b,"bridge",XivChatType.Say,time,true),null,false,false,false,9000)==null,
     "alert on live self matches but never history");
 Check(signals.Receive(Post(b,"bridge",0),null,false,false,false,9000)?.Reason=="Keyword","cooldown expiry");
+rs.KeywordSoundsOnly=false;
 rs.Contacts[b] = new Contact {Priority=true,Sound=3};
 Check(signals.Receive(Post(b,"ordinary",0),null,false,false,false,15000)?.Sound == Whisperglass.SeFunctions.Sounds.Sound03,
     "individual sound override");
@@ -795,6 +796,24 @@ long clock = 0;
 Sounds? Tone(string message, bool target=false, Scene? scene=null) =>
     mixer.Receive(Post(b,message,0),scene,target,false,false,clock)?.Sound;
 Check(Enumerable.Range(0,SoundsExtensions.Last+1).All(i => SoundsExtensions.FromIdx(i).ToIdx()==i), "sound choices round trip");
+Check(rules.KeywordSoundsOnly && Tone("ordinary",true)==null, "ordinary target chat silent by default");
+var visualScene = new Scene { NotifyPosts=true, Sound=29 };
+rules.Contacts[b] = new Contact { Priority=true, Sound=26 };
+rules.Cooldown=5;
+Check(mixer.Receive(Post(b,"ordinary",0),visualScene,true,false,false,clock) is { Sound: Sounds.None, Popup:true },
+    "priority and scene notifications stay visual");
+Check(Tone("rose "+a,true,visualScene)==Sounds.LevelUp, "keyword ignores overlapping mention, speaker and scene tones and visual cooldown");
+rules.Cooldown=0;
+Check(Tone("visual",true,visualScene)==Sounds.None && Tone("silent",true,visualScene)==Sounds.None &&
+    Tone("default",true,visualScene)==Sounds.Sound03, "only enabled keyword rules get the keyword fallback");
+rules.Contacts.Clear();
+Check(Tone(a,true)==Sounds.None && Tone("Moon")==Sounds.None && Tone("roses",true)==null, "name-only and partial whole-word matches stay silent");
+Check(mixer.Receive(Post(a,"rose",0),null,false,false,false,clock)?.Sound==Sounds.LevelUp,
+    "own keywords remain audible in keyword-only mode");
+Check(soundConfig.AllowedChatTypes.All(channel =>
+    mixer.Receive(Post(b,"rose",0,channel),null,false,false,false,clock)?.Sound==Sounds.LevelUp),
+    "keyword matching across all enabled chat types");
+rules.KeywordSoundsOnly=false;
 Check(Tone(a)==Sounds.Gem && Tone("Moon")==Sounds.GruntAngry, "separate full name and nickname");
 Check(Tone("rose")==Sounds.LevelUp && Tone("thorn")==Sounds.PeasantAngry, "independent phrases");
 Check(Tone("thorn rose")==Sounds.LevelUp && Tone("rose "+a)==Sounds.Gem, "one sound in rule priority order");

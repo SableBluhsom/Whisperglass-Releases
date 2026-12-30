@@ -1,11 +1,12 @@
-# Whisperglass 1.0.5
+# Whisperglass 1.0.6
 
-Your own messages now trigger matching name and keyword alerts by default. Turn this off in /wg resonance. Added Gold in slot 35. Renamed Warcraft 338 to Fairy Laugh and Warcraft 339 to Sexy Fairy. Existing alerts keep their sounds.
+Only keywords with Alert enabled play sounds by default. Ordinary target messages, mentions, priority speakers and scene posts stay silent unless a keyword matches.
 
-Choose individual alert sounds in **/wg resonance**. Assign a tone to your full name, nickname, each keyword, or a specific character. Preview it with **Test**. Target alerts are in **Menu > Settings**. Select **Alert on posts** in **/wg scenes** for a scene-specific choice.
+Open **/wg resonance > Mentions and keywords**. Leave **Play sounds only for keywords** checked. Add a phrase, enable **Alert**, choose its sound and use **Test** to preview it. Add a name as a phrase if you want it to make a sound. Your own matches count by default.
 
-- Previews and alerts follow FFXIV’s Master and Sound Effects volume and mute controls. Playback uses shared Windows audio on the default output device. It does not use the game’s internal mixer.
-- Character overrides take priority over name and phrase matches. Only one sound plays per message. A newer alert can interrupt a longer clip.
+Whisperglass checks live messages in channels enabled under **Menu > Settings > Chat channels**. Window filters and scene recording selections do not narrow keyword scanning. Mutes, the IC/OOC view, quiet modes and speaker cooldowns still apply.
+
+A message plays at most one sound. The first matching alert phrase with an explicit choice wins. **None** silences the match. **Default** uses the next matching choice or the default keyword sound. Visual notifications remain available. Clear **Play sounds only for keywords** to restore the saved name, character, target and scene sound settings.
 
 ## Installation and upgrades
 
