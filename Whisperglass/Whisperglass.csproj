@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Authors>SableBluhsom and Vielle Janlenoux</Authors>
+    <Authors>SableBluhsom</Authors>
     <Company></Company>
     <Version>1.0.0.0</Version>
     <Description>Follow conversations, record scenes and search a local roleplay archive.</Description>

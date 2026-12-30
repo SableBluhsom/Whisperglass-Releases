@@ -1,6 +1,6 @@
 [
   {
-    "Author": "SableBluhsom and Vielle Janlenoux",
+    "Author": "SableBluhsom",
     "Name": "Whisperglass",
     "InternalName": "Whisperglass",
     "AssemblyVersion": "1.0.0.0",
@@ -21,7 +21,7 @@
     "LoadPriority": 0,
     "Punchline": "Pin conversations and search a local roleplay archive.",
     "AcceptsFeedback": true,
-    "LastUpdate": 1798631329,
+    "LastUpdate": 1798631616,
     "DownloadCount": 0,
     "Changelog": "Whisperglass 1.0.0 includes conversation presets, searchable history, Silent Scribe scenes, alerts and local backups. Refreshed Settings and documentation.",
     "DownloadLinkInstall": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.0/latest.zip",
