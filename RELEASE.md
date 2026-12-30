@@ -1,9 +1,9 @@
-# Whisperglass 1.0.1
+# Whisperglass 1.0.2
+
+Added Finish Her, Additional Pylons, Additional Supply Depots, and Boy in slots 30 through 33. Existing sound assignments stay the same.
 
 Choose individual alert sounds in **/wg resonance**. Assign a tone to your full name, nickname, each keyword, or a specific character. Preview it with **Test**. Target alerts are in **Menu > Settings**. Select **Alert on posts** in **/wg scenes** for a scene-specific choice.
 
-- Added 13 custom sounds, including Work Work, Ring, Level Up, and Trap Card.
-- Replaced the original 16 game chat sounds with 16 new tones. Saved slot numbers stay the same, but the tones will sound different.
 - Previews and alerts follow FFXIV’s Master and Sound Effects volume and mute controls. Playback uses shared Windows audio on the default output device. It does not use the game’s internal mixer.
 - Character overrides take priority over name and phrase matches. Only one sound plays per message. A newer alert can interrupt a longer clip.
 

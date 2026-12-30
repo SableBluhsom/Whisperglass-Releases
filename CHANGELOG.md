@@ -2,6 +2,10 @@
 
 [Installation and commands](README.md) · [GitHub releases](https://github.com/SableBluhsom/Whisperglass-Releases/releases)
 
+## 1.0.2
+
+- Added Finish Her, Additional Pylons, Additional Supply Depots, and Boy in slots 30 through 33. Existing sound assignments stay the same.
+
 ## 1.0.1
 
 - Choose and preview separate sounds for mentions, nicknames, phrases, speakers, target messages, and scenes.

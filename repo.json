@@ -3,7 +3,7 @@
     "Author": "SableBluhsom",
     "Name": "Whisperglass",
     "InternalName": "Whisperglass",
-    "AssemblyVersion": "1.0.1.0",
+    "AssemblyVersion": "1.0.2.0",
     "Description": "Use /wg for conversations, /wg history [name] for read-only player history, /wg archive for search and imports, /wg scenes for roleplay, /wg resonance for alerts and /wg perf for backups and performance. Chat and backups are stored locally without encryption. Independent GPLv3 derivative of Snooper.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/SableBluhsom/Whisperglass-Releases",
@@ -21,11 +21,11 @@
     "LoadPriority": 0,
     "Punchline": "Pin conversations and search a local roleplay archive.",
     "AcceptsFeedback": true,
-    "LastUpdate": 1798634352,
+    "LastUpdate": 1798634704,
     "DownloadCount": 0,
-    "Changelog": "Assign sounds per name, nickname, keyword, character, target and scene. Choose from 16 new tones and 13 custom clips. Test and alerts follow Master and Sound Effects controls. Older numbered slots now play the new tones.",
-    "DownloadLinkInstall": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.1/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.1/latest.zip",
-    "DownloadLinkTesting": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.1/latest.zip"
+    "Changelog": "Added Finish Her, Additional Pylons, Additional Supply Depots, and Boy in slots 30 through 33. Existing sound assignments stay the same.",
+    "DownloadLinkInstall": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.2/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.2/latest.zip",
+    "DownloadLinkTesting": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.2/latest.zip"
   }
 ]

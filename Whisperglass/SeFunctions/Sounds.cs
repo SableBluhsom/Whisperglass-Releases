@@ -22,12 +22,13 @@ namespace Whisperglass.SeFunctions
         Sound15 = 0x33,
         Sound16 = 0x34,
         Gem, GruntAngry, LevelUp, PeasantAngry, WorkWork, PeonAttack, Potion, Ring,
-        Warcraft338, Warcraft339, GrubFree1, GrubFree2, TrapCard
+        Warcraft338, Warcraft339, GrubFree1, GrubFree2, TrapCard,
+        FinishHer, AdditionalPylons, AdditionalSupplyDepots, Boy
     }
 
     public static class SoundsExtensions
     {
-        public const int Last = (int)Sounds.TrapCard - (int)Sounds.Sound01 + 1;
+        public const int Last = (int)Sounds.Boy - (int)Sounds.Sound01 + 1;
         private static readonly string[] Names =
         [
             "None",
@@ -59,7 +60,11 @@ namespace Whisperglass.SeFunctions
             "Warcraft 339",
             "Grub Free 1",
             "Grub Free 2",
-            "Trap Card"
+            "Trap Card",
+            "Finish Her",
+            "Additional Pylons",
+            "Additional Supply Depots",
+            "Boy"
         ];
 
         public static string ToName(this Sounds value)
@@ -70,7 +75,7 @@ namespace Whisperglass.SeFunctions
         public static int ToIdx(this Sounds value) => value switch
         {
             Sounds.None => 0,
-            >= Sounds.Sound01 and <= Sounds.TrapCard => (int)value - (int)Sounds.Sound01 + 1,
+            >= Sounds.Sound01 and <= Sounds.Boy => (int)value - (int)Sounds.Sound01 + 1,
             _ => -1
         };
 
