@@ -16,7 +16,7 @@ $stage = Join-Path (Join-Path $PSScriptRoot 'Whisperglass\bin\candidates') ('can
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 $binary = Join-Path $stage 'latest.zip'
 Copy-Item -LiteralPath (Join-Path $build 'Whisperglass\latest.zip') -Destination $binary -Force
-$expected = @('Whisperglass.dll','Whisperglass.json','Whisperglass.deps.json','LiteDB.dll','LICENSE.txt','LiteDB-LICENSE.txt','NAudio.Core.dll','NAudio.Wasapi.dll','NAudio-LICENSE.txt')
+$expected = @('Whisperglass.dll','Whisperglass.json','Whisperglass.deps.json','LiteDB.dll','LICENSE.txt','LiteDB-LICENSE.txt','NAudio.Core.dll','NAudio.Wasapi.dll','NAudio-LICENSE.txt','System.Numerics.Tensors.dll','Tensors-LICENSE.txt')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead($binary)
 try {
@@ -29,7 +29,7 @@ try {
     }
 } finally { $zip.Dispose() }
 $source = Join-Path $stage 'Whisperglass-source.zip'
-git archive --format=zip --output=$source $head -- .editorconfig .gitignore LICENSE LiteDB-LICENSE.txt NAudio-LICENSE.txt README.md repo.json CHANGELOG.md DEVELOPMENT.md RELEASE.md Stage-Candidate.ps1 Tests Whisperglass.sln Whisperglass
+git archive --format=zip --output=$source $head -- .editorconfig .gitignore LICENSE LiteDB-LICENSE.txt NAudio-LICENSE.txt Tensors-LICENSE.txt README.md repo.json CHANGELOG.md DEVELOPMENT.md RELEASE.md Stage-Candidate.ps1 Tests Whisperglass.sln Whisperglass
 if ($LASTEXITCODE -ne 0) { throw 'Source packaging failed.' }
 $zip = [IO.Compression.ZipFile]::OpenRead($source)
 try {

@@ -73,11 +73,11 @@ internal sealed class EffectSamples(Clip clip, Func<float> gain) : ISampleProvid
 {
     private int position;
     public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(clip.Rate, 1);
-    public int Read(float[] buffer, int offset, int count)
+    public int Read(Span<float> buffer)
     {
         float scale = gain() * clip.Gain / 32768f;
-        count = Math.Min(count, clip.Samples.Length - position);
-        for (int i = 0; i < count; i++) buffer[offset+i] = clip.Samples[position++] * scale;
+        int count = Math.Min(buffer.Length, clip.Samples.Length - position);
+        for (int i = 0; i < count; i++) buffer[i] = clip.Samples[position++] * scale;
         return count;
     }
 }
@@ -135,6 +135,9 @@ internal sealed class AlertAudio : IDisposable
         wake.Set();
     }
 
+    internal static WasapiPlayer OpenPlayer() =>
+        new WasapiPlayerBuilder().WithSharedMode().WithEventSync().WithLatency(65).Build();
+
     private void Run()
     {
         while (!stopping)
@@ -151,7 +154,7 @@ internal sealed class AlertAudio : IDisposable
                     if (!clips.TryGetValue(sound, out var clip))
                         clips[sound] = clip = Clip.Read(sound);
                     if (gain <= 0 || stopping || Volatile.Read(ref pending) != 0) continue;
-                    using var output = new WasapiOut(NAudio.CoreAudioApi.AudioClientShareMode.Shared, true, 65);
+                    using var output = AlertAudio.OpenPlayer();
                     output.Init(new EffectSamples(clip, () => gain).ToWaveProvider16());
                     error = "";
                     output.PlaybackStopped += (_, e) =>
@@ -166,7 +169,7 @@ internal sealed class AlertAudio : IDisposable
                 catch (Exception ex)
                 {
                     if (error.Length == 0) logger.Warning(ex, "Whisperglass alert playback failed.");
-                    error = "Sound unavailable. Check your playback device or select another alert.";
+                    error = "Alert playback failed. See the Dalamud log for details.";
                 }
                 finally { busy = false; }
             }

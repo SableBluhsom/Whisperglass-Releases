@@ -59,6 +59,6 @@ Open `/wg perf` and expand **Backups and recovery** to verify a backup or recove
 
 ## Credits and license
 
-Independent derivative of [Snooper 1.6.0.0](https://codeberg.org/Linneris/dalamud-snooper) by Vielle Janlenoux and contributors, revision 406aa70. Modified by SableBluhsom on 2026-12-30 under [GNU GPL v3](LICENSE), without warranty. [LiteDB](LiteDB-LICENSE.txt) and [NAudio](NAudio-LICENSE.txt) are distributed under MIT.
+Independent derivative of [Snooper 1.6.0.0](https://codeberg.org/Linneris/dalamud-snooper) by Vielle Janlenoux and contributors, revision 406aa70. Modified by SableBluhsom on 2026-12-30 under [GNU GPL v3](LICENSE), without warranty. [LiteDB](LiteDB-LICENSE.txt), [NAudio](NAudio-LICENSE.txt) and [System.Numerics.Tensors](Tensors-LICENSE.txt) are distributed under MIT.
 
 ChatAlerts attribution for the original sound code: (c) 2021 Ottermandias (ChatAlerts)

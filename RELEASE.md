@@ -1,6 +1,6 @@
-# Whisperglass 1.0.3
+# Whisperglass 1.0.4
 
-Added Tnk Tnk Psh in slot 34. Existing sound assignments stay the same.
+Fixed an audio library conflict that could prevent previews and alerts from playing when multiple plugins used Windows audio. All 34 sound slots and saved choices are unchanged.
 
 Choose individual alert sounds in **/wg resonance**. Assign a tone to your full name, nickname, each keyword, or a specific character. Preview it with **Test**. Target alerts are in **Menu > Settings**. Select **Alert on posts** in **/wg scenes** for a scene-specific choice.
 

@@ -2,6 +2,10 @@
 
 [Installation and commands](README.md) · [GitHub releases](https://github.com/SableBluhsom/Whisperglass-Releases/releases)
 
+## 1.0.4
+
+- Fixed an audio library conflict that could prevent previews and alerts from playing when multiple plugins used Windows audio. All 34 sound slots and saved choices are unchanged.
+
 ## 1.0.3
 
 - Added Tnk Tnk Psh in slot 34. Existing sound assignments stay the same.

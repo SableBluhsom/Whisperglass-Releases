@@ -3,7 +3,7 @@
     "Author": "SableBluhsom",
     "Name": "Whisperglass",
     "InternalName": "Whisperglass",
-    "AssemblyVersion": "1.0.3.0",
+    "AssemblyVersion": "1.0.4.0",
     "Description": "Use /wg for conversations, /wg history [name] for read-only player history, /wg archive for search and imports, /wg scenes for roleplay, /wg resonance for alerts and /wg perf for backups and performance. Chat and backups are stored locally without encryption. Independent GPLv3 derivative of Snooper.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/SableBluhsom/Whisperglass-Releases",
@@ -21,11 +21,11 @@
     "LoadPriority": 0,
     "Punchline": "Pin conversations and search a local roleplay archive.",
     "AcceptsFeedback": true,
-    "LastUpdate": 1798634895,
+    "LastUpdate": 1798635336,
     "DownloadCount": 0,
-    "Changelog": "Added Tnk Tnk Psh in slot 34. Existing sound assignments stay the same.",
-    "DownloadLinkInstall": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.3/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.3/latest.zip",
-    "DownloadLinkTesting": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.3/latest.zip"
+    "Changelog": "Fixed an audio library conflict that could prevent previews and alerts from playing when multiple plugins used Windows audio. All 34 sound slots and saved choices are unchanged.",
+    "DownloadLinkInstall": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.4/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.4/latest.zip",
+    "DownloadLinkTesting": "https://github.com/SableBluhsom/Whisperglass-Releases/releases/download/v1.0.4/latest.zip"
   }
 ]

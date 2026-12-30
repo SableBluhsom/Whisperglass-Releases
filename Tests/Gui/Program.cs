@@ -34,9 +34,9 @@ using NAudio.Wave;
         var buffer = new float[clip.Samples.Length];
         var volume = AlertAudio.Volume(50, 50, false, false);
         var source = new EffectSamples(clip, () => volume);
-        source.Read(buffer, 0, buffer.Length / 2);
+        source.Read(buffer.AsSpan(0, buffer.Length / 2));
         volume = AlertAudio.Volume(50, 50, false, true);
-        source.Read(buffer, buffer.Length / 2, buffer.Length - buffer.Length / 2);
+        source.Read(buffer.AsSpan(buffer.Length / 2));
         if (buffer.Skip(buffer.Length / 2).Any(s => s != 0) ||
             !buffer.Take(buffer.Length / 2).Any(s => s != 0) ||
             buffer.Where((v,i) => i < buffer.Length / 2 && Math.Abs(v - clip.Samples[i] * clip.Gain * 0.25f / 32768f) > 0.000001f).Any())
@@ -54,9 +54,27 @@ if (AlertAudio.ReadVolume(gameSettings) != 0) throw new Exception("Ignored Sound
 Console.WriteLine("PASS Game settings selection, independent of System Sounds");
 if (args.Contains("--silent-device"))
 {
+    using (var other = AlertAudio.OpenPlayer())
+    {
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var context = new System.Runtime.Loader.AssemblyLoadContext("AlertProbe" + pass, isCollectible: true);
+            try
+            {
+                context.LoadFromAssemblyPath(typeof(IWaveProvider).Assembly.Location);
+                context.LoadFromAssemblyPath(typeof(WasapiPlayer).Assembly.Location);
+                var pluginAssembly = context.LoadFromAssemblyPath(typeof(AlertAudio).Assembly.Location);
+                var type = pluginAssembly.GetType(typeof(AlertAudio).FullName!, throwOnError: true)!;
+                using var device = (IDisposable)type.GetMethod("OpenPlayer", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, null)!;
+                if (device is WasapiPlayer) throw new Exception("Audio probe was not isolated");
+            }
+            finally { context.Unload(); }
+        }
+    }
+    Console.WriteLine("PASS Default endpoint opens in two isolated plugin loads alongside another audio client");
     for (int i = 0; i < 9; i++)
     {
-        using var output = new WasapiOut(NAudio.CoreAudioApi.AudioClientShareMode.Shared, true, 65);
+        using var output = AlertAudio.OpenPlayer();
         using var done = new ManualResetEventSlim();
         Exception? failed = null;
         output.PlaybackStopped += (_, e) => { failed = e.Exception; done.Set(); };
