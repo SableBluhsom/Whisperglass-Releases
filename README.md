@@ -36,7 +36,7 @@ For target messages, open **Menu > Settings**. For a scene, enable **Alert on po
 
 One message plays at most one sound. Whisperglass checks the character first, then the full name, nickname, phrases in list order, scene, target, and global default. **Default** falls through to the next choice. **None** keeps the matching alert silent. Muting a character or scene suppresses all its alerts.
 
-The 16 original slots now play new tones. The 17 custom clips follow them in the list. Alerts and previews use the Windows default output and follow FFXIV’s Master and Sound Effects sliders and mute switches through software volume control. The System Sounds slider has no effect.
+The 16 original slots now play new tones. The 18 custom clips follow them in the list. Alerts and previews use the Windows default output and follow FFXIV’s Master and Sound Effects sliders and mute switches through software volume control. The System Sounds slider has no effect.
 
 ## Conversations and scenes
 

@@ -1,6 +1,6 @@
-# Whisperglass 1.0.2
+# Whisperglass 1.0.3
 
-Added Finish Her, Additional Pylons, Additional Supply Depots, and Boy in slots 30 through 33. Existing sound assignments stay the same.
+Added Tnk Tnk Psh in slot 34. Existing sound assignments stay the same.
 
 Choose individual alert sounds in **/wg resonance**. Assign a tone to your full name, nickname, each keyword, or a specific character. Preview it with **Test**. Target alerts are in **Menu > Settings**. Select **Alert on posts** in **/wg scenes** for a scene-specific choice.
 

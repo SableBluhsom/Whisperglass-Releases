@@ -13,7 +13,7 @@ using Dalamud.Game.Config;
 using NAudio.Wave;
 
 {
-    string[] appended = ["Trap Card", "Finish Her", "Additional Pylons", "Additional Supply Depots", "Boy"];
+    string[] appended = ["Trap Card", "Finish Her", "Additional Pylons", "Additional Supply Depots", "Boy", "Tnk Tnk Psh"];
     for (int i = 0; i < appended.Length; i++)
     {
         var choice = SoundsExtensions.FromIdx(29 + i);
@@ -223,7 +223,7 @@ using (var plugin = CreatePlugin())
     }
     config.Resonance.FullNameSound = 17;
     config.Resonance.NicknameSound = 19;
-    config.Resonance.Keywords.Add(new Keyword { Text = "phrase", Sound = 33 });
+    config.Resonance.Keywords.Add(new Keyword { Text = "phrase", Sound = 34 });
     config.SoundAlerts = Sounds.Ring;
     Stub.Serialized = JsonConvert.SerializeObject(config);
 }
@@ -236,7 +236,7 @@ using (var reloaded = CreatePlugin())
         Stub.Restored.Searches["Example"].Term != "messages" || !Stub.Restored.Presets.ContainsKey("Test"))
         throw new Exception("Reload failed");
     if (Stub.Restored.Resonance.FullNameSound != 17 || Stub.Restored.Resonance.NicknameSound != 19 ||
-        Stub.Restored.Resonance.Keywords.Single().Sound != 33 || Stub.Restored.GetEffectiveAlertSound() != Sounds.Ring)
+        Stub.Restored.Resonance.Keywords.Single().Sound != 34 || Stub.Restored.GetEffectiveAlertSound() != Sounds.Ring)
         throw new Exception("Sound settings lost on reload");
     Console.WriteLine("PASS Custom sound assignments survive reload");
     Console.WriteLine("PASS Reload with pins, notes, presets and saved searches");
