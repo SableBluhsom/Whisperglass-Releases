@@ -313,7 +313,7 @@ public class Configuration : IPluginConfiguration
 
     public Sounds GetEffectiveAlertSound()
     {
-        if (SoundAlerts == Sounds.None || (SoundAlerts >= Sounds.Sound01 && SoundAlerts <= Sounds.Sound16))
+        if (SoundAlerts.ToIdx() >= 0)
         {
             return SoundAlerts;
         }

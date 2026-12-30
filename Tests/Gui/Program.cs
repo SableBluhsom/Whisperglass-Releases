@@ -8,6 +8,58 @@ using System.Reflection;
 using Whisperglass;
 using Dalamud.Game.Text;
 using Newtonsoft.Json;
+using Whisperglass.SeFunctions;
+using Dalamud.Game.Config;
+using NAudio.Wave;
+
+{
+    const int first = 1;
+    var distinct = new HashSet<string>();
+    for (int index = first; index <= SoundsExtensions.Last; index++)
+    {
+        var sound = SoundsExtensions.FromIdx(index);
+        var clip = Clip.Read(sound);
+        if (!distinct.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Runtime.InteropServices.MemoryMarshal.AsBytes(clip.Samples.AsSpan())))))
+            throw new Exception("Duplicate sound " + index);
+        if (clip.Rate is < 8000 or > 96000 || clip.Samples.Length < 1000 || clip.Samples.Length > clip.Rate * 10 ||
+            !clip.Samples.Any(s => Math.Abs((int)s) > 100)) throw new Exception("Invalid clip " + sound);
+        var buffer = new float[clip.Samples.Length];
+        var volume = AlertAudio.Volume(50, 50, false, false);
+        var source = new EffectSamples(clip, () => volume);
+        source.Read(buffer, 0, buffer.Length / 2);
+        volume = AlertAudio.Volume(50, 50, false, true);
+        source.Read(buffer, buffer.Length / 2, buffer.Length - buffer.Length / 2);
+        if (buffer.Skip(buffer.Length / 2).Any(s => s != 0) ||
+            !buffer.Take(buffer.Length / 2).Any(s => s != 0) ||
+            buffer.Where((v,i) => i < buffer.Length / 2 && Math.Abs(v - clip.Samples[i] * clip.Gain * 0.25f / 32768f) > 0.000001f).Any())
+            throw new Exception("Gain or mid-playback mute failed for " + sound);
+    }
+    if (AlertAudio.Volume(100,100,true,false) != 0 || AlertAudio.Volume(100,0,false,false) != 0 ||
+        AlertAudio.Volume(0,100,false,false) != 0) throw new Exception("Mute");
+    Console.WriteLine($"PASS Clips {first} through {SoundsExtensions.Last}, master, effects and mid-stream mute");
+}
+
+var gameSettings = DispatchProxy.Create<IGameConfig, Stub>();
+if (AlertAudio.ReadVolume(gameSettings) != 0.125f) throw new Exception("Wrong game volume controls");
+Stub.Muted = true;
+if (AlertAudio.ReadVolume(gameSettings) != 0) throw new Exception("Ignored Sound Effects mute");
+Console.WriteLine("PASS Game settings selection, independent of System Sounds");
+if (args.Contains("--silent-device"))
+{
+    for (int i = 0; i < 9; i++)
+    {
+        using var output = new WasapiOut(NAudio.CoreAudioApi.AudioClientShareMode.Shared, true, 65);
+        using var done = new ManualResetEventSlim();
+        Exception? failed = null;
+        output.PlaybackStopped += (_, e) => { failed = e.Exception; done.Set(); };
+        output.Init(new EffectSamples(Clip.Read(i % 2 == 0 ? Sounds.Gem : Sounds.Sound01), () => 0f).ToWaveProvider16());
+        output.Play();
+        if (i > 0) { Thread.Sleep(20 + i); output.Stop(); }
+        if (!done.Wait(5000) || failed != null) throw new Exception("Silent device test failed", failed);
+    }
+    Console.WriteLine("PASS Silent Windows audio playback, eight interruptions and shutdown");
+}
 
 using var isolated = new Scratch();
 ImGui.CreateContext();
@@ -162,6 +214,10 @@ using (var plugin = CreatePlugin())
         }
         Require(page.First > 0 && page.First + page.Drawn == 50, $"Scrolled to last wrapped row at {scale:P0}");
     }
+    config.Resonance.FullNameSound = 17;
+    config.Resonance.NicknameSound = 19;
+    config.Resonance.Keywords.Add(new Keyword { Text = "phrase", Sound = 29 });
+    config.SoundAlerts = Sounds.Ring;
     Stub.Serialized = JsonConvert.SerializeObject(config);
 }
 if (Stub.Commands.Count != 0) throw new Exception("Commands left registered");
@@ -172,6 +228,10 @@ using (var reloaded = CreatePlugin())
     if (log.Store.NoteFor("Test Example") != "sample" || Stub.Restored?.Windows.Count != 2 ||
         Stub.Restored.Searches["Example"].Term != "messages" || !Stub.Restored.Presets.ContainsKey("Test"))
         throw new Exception("Reload failed");
+    if (Stub.Restored.Resonance.FullNameSound != 17 || Stub.Restored.Resonance.NicknameSound != 19 ||
+        Stub.Restored.Resonance.Keywords.Single().Sound != 29 || Stub.Restored.GetEffectiveAlertSound() != Sounds.Ring)
+        throw new Exception("Sound settings lost on reload");
+    Console.WriteLine("PASS Custom sound assignments survive reload");
     Console.WriteLine("PASS Reload with pins, notes, presets and saved searches");
 }
 ImGui.DestroyContext();
@@ -180,6 +240,7 @@ Console.WriteLine("OK");
 public class Stub : DispatchProxy
 {
     internal static readonly Dictionary<string, CommandInfo> Commands = new();
+    internal static bool Muted;
     internal static string? Serialized;
     internal static Configuration? Restored;
     private object? player;
@@ -188,6 +249,16 @@ public class Stub : DispatchProxy
         var type = method!.ReturnType;
         switch (method.Name)
         {
+            case "TryGet" when args![0] is SystemConfigOption option:
+                args[1] = option switch
+                {
+                    SystemConfigOption.SoundMaster => 50u,
+                    SystemConfigOption.SoundSe => 25u,
+                    SystemConfigOption.IsSndMaster => false,
+                    SystemConfigOption.IsSndSe => Muted,
+                    _ => throw new Exception("Unexpected volume control")
+                };
+                return true;
             case "GetPluginConfig" when Serialized != null: return Restored = JsonConvert.DeserializeObject<Configuration>(Serialized);
             case "GetPluginConfigDirectory": return Directory.CreateDirectory("config").FullName;
             case "AddHandler": Commands.Add((string)args![0]!, (CommandInfo)args[1]!); return true;

@@ -21,83 +21,64 @@ namespace Whisperglass.SeFunctions
         Sound14 = 0x32,
         Sound15 = 0x33,
         Sound16 = 0x34,
+        Gem, GruntAngry, LevelUp, PeasantAngry, WorkWork, PeonAttack, Potion, Ring,
+        Warcraft338, Warcraft339, GrubFree1, GrubFree2, TrapCard
     }
 
     public static class SoundsExtensions
     {
+        public const int Last = (int)Sounds.TrapCard - (int)Sounds.Sound01 + 1;
+        private static readonly string[] Names =
+        [
+            "None",
+            "01  Crystal",
+            "02  Velvet Bell",
+            "03  Dewdrop",
+            "04  Silver Tap",
+            "05  Ember",
+            "06  Ripple",
+            "07  Chirp",
+            "08  Glass Chime",
+            "09  Hollow Knock",
+            "10  Stardust",
+            "11  Pulse",
+            "12  Bubble",
+            "13  Lantern",
+            "14  Echo",
+            "15  Nightfall",
+            "16  Soft Ping",
+            "Gem",
+            "Grunt Angry",
+            "Level Up",
+            "Peasant Angry",
+            "Work Work",
+            "Peon Attack",
+            "Potion",
+            "Ring",
+            "Warcraft 338",
+            "Warcraft 339",
+            "Grub Free 1",
+            "Grub Free 2",
+            "Trap Card"
+        ];
+
         public static string ToName(this Sounds value)
         {
-            return value switch
-            {
-                Sounds.None    => "None",
-                Sounds.Sound01 => "Sound Effect 1",
-                Sounds.Sound02 => "Sound Effect 2",
-                Sounds.Sound03 => "Sound Effect 3",
-                Sounds.Sound04 => "Sound Effect 4",
-                Sounds.Sound05 => "Sound Effect 5",
-                Sounds.Sound06 => "Sound Effect 6",
-                Sounds.Sound07 => "Sound Effect 7",
-                Sounds.Sound08 => "Sound Effect 8",
-                Sounds.Sound09 => "Sound Effect 9",
-                Sounds.Sound10 => "Sound Effect 10",
-                Sounds.Sound11 => "Sound Effect 11",
-                Sounds.Sound12 => "Sound Effect 12",
-                Sounds.Sound13 => "Sound Effect 13",
-                Sounds.Sound14 => "Sound Effect 14",
-                Sounds.Sound15 => "Sound Effect 15",
-                Sounds.Sound16 => "Sound Effect 16",
-                _              => "Unknown",
-            };
+            int i = value.ToIdx();
+            return i >= 0 ? Names[i] : "Unknown";
         }
-
-        public static int ToIdx(this Sounds value)
+        public static int ToIdx(this Sounds value) => value switch
         {
-            return value switch
-            {
-                Sounds.None    => 0,
-                Sounds.Sound01 => 1,
-                Sounds.Sound02 => 2,
-                Sounds.Sound03 => 3,
-                Sounds.Sound04 => 4,
-                Sounds.Sound05 => 5,
-                Sounds.Sound06 => 6,
-                Sounds.Sound07 => 7,
-                Sounds.Sound08 => 8,
-                Sounds.Sound09 => 9,
-                Sounds.Sound10 => 10,
-                Sounds.Sound11 => 11,
-                Sounds.Sound12 => 12,
-                Sounds.Sound13 => 13,
-                Sounds.Sound14 => 14,
-                Sounds.Sound15 => 15,
-                Sounds.Sound16 => 16,
-                _              => -1,
-            };
-        }
+            Sounds.None => 0,
+            >= Sounds.Sound01 and <= Sounds.TrapCard => (int)value - (int)Sounds.Sound01 + 1,
+            _ => -1
+        };
 
-        public static Sounds FromIdx(int idx)
+        public static Sounds FromIdx(int idx) => idx switch
         {
-            return idx switch
-            {
-                0  => Sounds.None,
-                1  => Sounds.Sound01,
-                2  => Sounds.Sound02,
-                3  => Sounds.Sound03,
-                4  => Sounds.Sound04,
-                5  => Sounds.Sound05,
-                6  => Sounds.Sound06,
-                7  => Sounds.Sound07,
-                8  => Sounds.Sound08,
-                9  => Sounds.Sound09,
-                10 => Sounds.Sound10,
-                11 => Sounds.Sound11,
-                12 => Sounds.Sound12,
-                13 => Sounds.Sound13,
-                14 => Sounds.Sound14,
-                15 => Sounds.Sound15,
-                16 => Sounds.Sound16,
-                _  => Sounds.Unknown,
-            };
-        }
+            0 => Sounds.None,
+            >= 1 and <= Last => (Sounds)((int)Sounds.Sound01 + idx - 1),
+            _ => Sounds.Unknown
+        };
     }
 }

@@ -28,6 +28,16 @@ If you already have a development copy, pause any active recording, verify a bac
 | `/wg perf` | View draw times, check archive status, and manage backups. |
 | `/wg profile` | Silently measure 600 frames. Open `/wg perf` afterward to see the results. |
 
+## Alert sounds
+
+Open `/wg resonance` and expand **Mentions and keywords**. Choose a sound for your full name, nickname, or any phrase with **Alert** enabled. Use **Test** to preview it. Under **Notifications and priority characters**, set the default sound or override it for an individual speaker.
+
+For target messages, open **Menu > Settings**. For a scene, enable **Alert on posts** in `/wg scenes` and select a sound.
+
+One message plays at most one sound. Whisperglass checks the character first, then the full name, nickname, phrases in list order, scene, target, and global default. **Default** falls through to the next choice. **None** keeps the matching alert silent. Muting a character or scene suppresses all its alerts.
+
+The 16 original slots now play new tones. The 13 custom clips follow them in the list. Alerts and previews use the Windows default output and follow FFXIV’s Master and Sound Effects sliders and mute switches through software volume control. The System Sounds slider has no effect.
+
 ## Conversations and scenes
 
 - **Include yourself** with **+ Me**. The **+** button opens a separate pinned conversation.
@@ -49,6 +59,6 @@ Open `/wg perf` and expand **Backups and recovery** to verify a backup or recove
 
 ## Credits and license
 
-Independent derivative of [Snooper 1.6.0.0](https://codeberg.org/Linneris/dalamud-snooper) by Vielle Janlenoux and contributors, revision 406aa70. Modified by SableBluhsom on 2026-12-30 under [GNU GPL v3](LICENSE), without warranty. [LiteDB](LiteDB-LICENSE.txt) is distributed under MIT.
+Independent derivative of [Snooper 1.6.0.0](https://codeberg.org/Linneris/dalamud-snooper) by Vielle Janlenoux and contributors, revision 406aa70. Modified by SableBluhsom on 2026-12-30 under [GNU GPL v3](LICENSE), without warranty. [LiteDB](LiteDB-LICENSE.txt) and [NAudio](NAudio-LICENSE.txt) are distributed under MIT.
 
 ChatAlerts attribution for the original sound code: (c) 2021 Ottermandias (ChatAlerts)

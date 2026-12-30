@@ -10,7 +10,7 @@ using Dalamud.Plugin.Services;
 namespace Whisperglass;
 
 internal sealed class SceneWindow(ChatLog log, Configuration config, IDalamudPluginInterface host,
-    IObjectTable objects, ITargetManager targets)
+    IObjectTable objects, ITargetManager targets, SeFunctions.AlertAudio audio)
 {
     internal bool Visible;
     private List<Scene>? library;
@@ -148,8 +148,10 @@ internal sealed class SceneWindow(ChatLog log, Configuration config, IDalamudPlu
                 ImGui.SameLine();
                 ImGui.BeginDisabled(silent);
                 change |= ImGui.Checkbox("Alert on posts",ref alerts);
+                int tone = sceneNow.Sound;
+                if (alerts) change |= audio.Select("Scene sound", ref tone, true, config.Resonance.Sound);
                 ImGui.EndDisabled();
-                if (change) Recorder.Options(sceneNow,exclude,silent,alerts);
+                if (change) Recorder.Options(sceneNow,exclude,silent,alerts,tone);
                 bool recording = Recorder.Active?.Id == sceneNow.Id;
                 if (recording)
                 {

@@ -73,6 +73,7 @@ public partial class ChatEntry
 
     internal int RuleVersion { get; set; }
     internal bool Ooc { get; set; }
+    internal int AlertSound { get; set; } = -1;
     internal string Reason { get; set; } = "";
     internal List<SpanColor>? Marks { get; set; }
     internal int RecordedScene { get; set; }

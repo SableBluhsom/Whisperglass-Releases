@@ -14,6 +14,7 @@ public sealed class Keyword
     public bool ExactCase { get; set; }
     public uint Color { get; set; } = 0xff8ecbff;
     public bool Notify { get; set; } = true;
+    public int Sound { get; set; } = -1;
 }
 
 [Serializable]
@@ -32,6 +33,8 @@ public sealed class ResonanceSettings
     public string ExtraOoc { get; set; } = "";
     public int View { get; set; }
     public bool Names { get; set; } = true;
+    public int FullNameSound { get; set; } = -1;
+    public int NicknameSound { get; set; } = -1;
     public bool OocTint { get; set; } = true;
     public uint OocColor { get; set; } = 0xffdac1b4;
     public uint NameColor { get; set; } = 0xffffbcdd;
@@ -102,17 +105,18 @@ internal sealed class Resonance(Configuration config)
         entry.RuleVersion = generation;
         entry.Marks = null;
         entry.Reason = "";
+        entry.AlertSound = -1;
         entry.Ooc = IsOoc(entry.Message, Settings.ExtraOoc);
         if (Settings.Names)
         {
-            Match(entry, self, true, false, Settings.NameColor, "Mention");
-            Match(entry, nickname, true, false, Settings.NameColor, "Mention");
+            Match(entry, self, true, false, Settings.NameColor, "Mention", Settings.FullNameSound);
+            Match(entry, nickname, true, false, Settings.NameColor, "Mention", Settings.NicknameSound);
         }
         foreach (var rule in Settings.Keywords)
-            Match(entry, rule.Text, rule.Whole, rule.ExactCase, rule.Color, rule.Notify ? "Keyword" : "");
+            Match(entry, rule.Text, rule.Whole, rule.ExactCase, rule.Color, rule.Notify ? "Keyword" : "", rule.Sound);
     }
 
-    private static void Match(ChatEntry entry, string phrase, bool whole, bool exactCase, uint color, string reason)
+    private static void Match(ChatEntry entry, string phrase, bool whole, bool exactCase, uint color, string reason, int sound)
     {
         if (phrase.Length == 0) return;
         string body = entry.Message;
@@ -125,6 +129,8 @@ internal sealed class Resonance(Configuration config)
             pos = i + phrase.Length;
             if (whole && ((i > 0 && Word(body[i - 1])) || (pos < body.Length && Word(body[pos])))) continue;
             if (entry.Reason.Length == 0) entry.Reason = reason;
+            if (reason.Length > 0 && entry.AlertSound < 0 && sound is >= 0 and <= SoundsExtensions.Last)
+                entry.AlertSound = sound;
             var marks = entry.Marks ??= new List<SpanColor>();
             int index = 0;
             while (index < marks.Count && marks[index].Start + marks[index].Length <= i) index++;
@@ -167,7 +173,10 @@ internal sealed class Resonance(Configuration config)
         if ((Settings.QuietCombat && combat) || (Settings.QuietCutscene && cutscene)) return null;
         if (cooldown.TryGetValue(sender, out long previous) && now - previous < Settings.Cooldown * 1000L) return null;
         Sounds sound = legacy ? config.GetEffectiveAlertSound() : SoundsExtensions.FromIdx(Settings.Sound);
-        if (contact is { Sound: >= 0 and <= 16 }) sound = SoundsExtensions.FromIdx(contact.Sound);
+        if (scene is { NotifyPosts: true, Sound: >= 0 and <= SoundsExtensions.Last })
+            sound = SoundsExtensions.FromIdx(scene.Sound);
+        if (e.AlertSound >= 0) sound = SoundsExtensions.FromIdx(e.AlertSound);
+        if (contact is { Sound: >= 0 and <= SoundsExtensions.Last }) sound = SoundsExtensions.FromIdx(contact.Sound);
         bool popup = reason.Length > 0 && Settings.Popups;
         bool pulse = reason.Length > 0 && Settings.Pulse;
         if (!popup && !pulse && sound is Sounds.None or Sounds.Unknown) return null;

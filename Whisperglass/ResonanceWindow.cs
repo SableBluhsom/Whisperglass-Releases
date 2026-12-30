@@ -10,7 +10,7 @@ using Whisperglass.SeFunctions;
 namespace Whisperglass;
 
 internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamudPluginInterface host,
-    ITargetManager targets)
+    ITargetManager targets, AlertAudio audio)
 {
     internal bool Visible;
     private string phrase = "", person = "", feedback = "";
@@ -19,19 +19,7 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
     private int dirty;
     private ResonanceSettings Options => config.Resonance;
 
-    private static bool Sound(string label, ref int value, bool inherit)
-    {
-        bool changed = false;
-        ImGui.SetNextItemWidth(160);
-        if (ImGui.BeginCombo(label, value < 0 ? "Default" : SoundsExtensions.FromIdx(value).ToName()))
-        {
-            for (int i = inherit ? -1 : 0; i <= 16; i++)
-                if (ImGui.Selectable(i < 0 ? "Default" : SoundsExtensions.FromIdx(i).ToName(), i == value))
-                { value = i; changed = true; }
-            ImGui.EndCombo();
-        }
-        return changed;
-    }
+    private int newTone = -1;
 
     private void Changed()
     {
@@ -66,6 +54,7 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
             if (ImGui.CollapsingHeader("OOC detection")) Ooc();
             if (ImGui.CollapsingHeader("Notifications and priority characters")) Alerts();
             if (ImGui.CollapsingHeader($"Activity   ({log.Signals.Inbox.Count})###activity")) Activity();
+            if (audio.Error.Length > 0) ImGui.TextWrapped(audio.Error);
             if (feedback.Length > 0) ImGui.TextUnformatted(feedback);
         }
         ImGui.End();
@@ -79,10 +68,17 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
         ImGui.SameLine();
         if (ImGui.ColorEdit3("##mention",ref tint, ImGuiColorEditFlags.NoInputs))
         { Options.NameColor = ImGui.ColorConvertFloat4ToU32(new Vector4(tint,1)); Changed(); }
+        ImGui.BeginDisabled(!names);
+        int full = Options.FullNameSound, nick = Options.NicknameSound;
+        if (audio.Select("Full name", ref full, true, Options.Sound)) { Options.FullNameSound = full; Changed(); }
+        if (audio.Select("Nickname", ref nick, true, Options.Sound)) { Options.NicknameSound = nick; Changed(); }
+        ImGui.EndDisabled();
+        ImGui.TextWrapped("Default uses the next matching sound. None silences this match. Test follows Master and Sound Effects volume.");
         ImGui.TextUnformatted("Add a first name or alias as a phrase to catch shorter mentions.");
         ImGui.SetNextItemWidth(240);
         ImGui.InputText("Phrase",ref phrase,96); ImGui.SameLine();
         ImGui.ColorEdit3("Colour",ref color,ImGuiColorEditFlags.NoInputs);
+        if (notify) audio.Select("New phrase", ref newTone, true, Options.Sound);
         ImGui.Checkbox("Whole words",ref whole); ImGui.SameLine();
         ImGui.Checkbox("Match case",ref exact); ImGui.SameLine();
         ImGui.Checkbox("Alert",ref notify); ImGui.SameLine();
@@ -93,9 +89,10 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
             else if (Options.Keywords.Any(k=>k.Text == value)) feedback = "That phrase is already listed.";
             else
             {
-                Options.Keywords.Add(new Keyword { Text=value, Whole=whole, ExactCase=exact, Notify=notify,
+                Options.Keywords.Add(new Keyword { Text=value, Whole=whole, ExactCase=exact, Notify=notify, Sound=newTone,
                     Color=ImGui.ColorConvertFloat4ToU32(new Vector4(color,1)) });
                 phrase = feedback = "";
+                newTone = -1;
                 Changed();
             }
         }
@@ -103,14 +100,18 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
         {
             var k = Options.Keywords[i];
             ImGui.PushID(i);
-            if (ImGui.SmallButton("Remove")) { Options.Keywords.RemoveAt(i--); Changed(); }
+            if (ImGui.SmallButton("Remove")) { Options.Keywords.RemoveAt(i--); Changed(); ImGui.PopID(); continue; }
             ImGui.SameLine();
             ImGui.PushStyleColor(ImGuiCol.Text,k.Color);
             ImGui.TextUnformatted(k.Text);
             ImGui.PopStyleColor();
             ImGui.SameLine();
-            ImGui.TextUnformatted((k.Whole ? "whole word" : "substring") + (k.ExactCase ? " / case" : "") +
-                (k.Notify ? " / alert" : ""));
+            ImGui.TextUnformatted((k.Whole ? "whole word" : "substring") + (k.ExactCase ? " / case" : ""));
+            ImGui.SameLine();
+            bool enabled = k.Notify;
+            if (ImGui.Checkbox("Alert",ref enabled)) { k.Notify = enabled; Changed(); }
+            int tone = k.Sound;
+            if (enabled && audio.Select("Phrase sound",ref tone,true,Options.Sound)) { k.Sound = tone; Changed(); }
             ImGui.PopID();
         }
     }
@@ -135,13 +136,13 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
         if (ImGui.Checkbox("Show notification without message text",ref pop)) { Options.Popups=pop; Changed(); }
         bool pulse = Options.Pulse;
         if (ImGui.Checkbox("Pulse matching pinned titles for two seconds",ref pulse)) { Options.Pulse=pulse; Changed(); }
-        if (Sound("Alert sound",ref sound,false)) { Options.Sound=sound; Changed(); }
+        if (audio.Select("Alert sound",ref sound,false)) { Options.Sound=sound; Changed(); }
         ImGui.SetNextItemWidth(160);
         if (ImGui.SliderInt("Cooldown per speaker (seconds)",ref cooldown,0,120)) { Options.Cooldown=cooldown; Changed(); }
         if (ImGui.Checkbox("Quiet in combat",ref combat)) { Options.QuietCombat=combat; Changed(); }
         ImGui.SameLine();
         if (ImGui.Checkbox("Quiet during cutscenes",ref cut)) { Options.QuietCutscene=cut; Changed(); }
-        ImGui.TextUnformatted("Target sounds use the main settings. Mute overrides all alerts.");
+        ImGui.TextWrapped("One sound per message. Character overrides come first, then names, phrases in list order, scenes, targets and the default. Mute silences all.");
         ImGui.SetNextItemWidth(230);
         ImGui.InputText("Character",ref person,64); ImGui.SameLine();
         if (ImGui.Button("Use target") && targets.Target is { ObjectKind: ObjectKind.Pc } pc)
@@ -165,7 +166,7 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
             ImGui.SameLine();
             if (ImGui.Checkbox("Mute",ref muted)) { c.Muted=muted; Changed(); }
             ImGui.SameLine();
-            if (Sound("Sound",ref tone,true)) { c.Sound=tone; Changed(); }
+            if (audio.Select("Sound",ref tone,true,Options.Sound)) { c.Sound=tone; Changed(); }
             ImGui.SameLine();
             if (ImGui.SmallButton("Remove")) remove=name;
             ImGui.PopID();

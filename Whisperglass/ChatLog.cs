@@ -234,7 +234,7 @@ internal sealed class ChatLog : IDisposable
     private void QueueScene(Scene scene)
     {
         var copy = new Scene { Id=scene.Id, Title=scene.Title, Created=scene.Created, Ended=scene.Ended,
-            ExcludeOoc=scene.ExcludeOoc, MuteAlerts=scene.MuteAlerts, NotifyPosts=scene.NotifyPosts,
+            ExcludeOoc=scene.ExcludeOoc, MuteAlerts=scene.MuteAlerts, NotifyPosts=scene.NotifyPosts, Sound=scene.Sound,
             Members=new(scene.Members), Channels=new(scene.Channels) };
         if (!Enqueue(() => Store.SaveScene(copy))) throw new InvalidOperationException("Archive busy. Retry this change.");
     }

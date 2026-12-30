@@ -29,13 +29,15 @@ internal class ChatListener : IDisposable
     private readonly ITargetManager targetManager;
     private readonly ICondition condition;
     private readonly INotificationManager notifications;
+    private readonly AlertAudio audio;
 
     internal ChatListener(Configuration configuration, PluginState pluginState, IObjectTable objectTable,
-        IChatGui chatGui, ChatLog chatLog, ITargetManager targetManager, ICondition condition, INotificationManager notifications)
+        IChatGui chatGui, ChatLog chatLog, ITargetManager targetManager, ICondition condition, INotificationManager notifications, AlertAudio audio)
     {
         this.configuration = configuration;
         this.condition = condition;
         this.notifications = notifications;
+        this.audio = audio;
         this.pluginState = pluginState;
         this.objectTable = objectTable;
         this.chatGui = chatGui;
@@ -92,7 +94,7 @@ internal class ChatListener : IDisposable
                 condition[ConditionFlag.WatchingCutscene] || condition[ConditionFlag.WatchingCutscene78] ||
                 condition[ConditionFlag.OccupiedInCutSceneEvent], Environment.TickCount64);
             if (alert is not { } hit) return;
-            if (hit.Sound is >= Sounds.Sound01 and <= Sounds.Sound16) PlaySound.Play(hit.Sound);
+            audio.Play(hit.Sound);
             if (hit.Pulse)
             {
                 var until = Environment.TickCount64 + 2000;

@@ -2,6 +2,12 @@
 
 [Installation and commands](README.md) · [GitHub releases](https://github.com/SableBluhsom/Whisperglass-Releases/releases)
 
+## 1.0.1
+
+- Choose and preview separate sounds for mentions, nicknames, phrases, speakers, target messages, and scenes.
+- Added 13 custom clips and replaced the 16 system sounds with original tones in the same numbered slots.
+- Alerts follow FFXIV’s Master and Sound Effects volume and mute settings. Playback runs off the game thread.
+
 ## 1.0.0
 
 - Added a Dalamud repository for installation and updates. Simplified the Settings footer and reorganized the documentation.

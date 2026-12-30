@@ -15,9 +15,7 @@ namespace Whisperglass;
 
 class ConfigWindow : IDisposable
 {
-    private readonly Sounds[] ValidSounds =
-        ((Sounds[])Enum.GetValues(typeof(Sounds))).Where(s => s != Sounds.Unknown).ToArray();
-
+    private readonly AlertAudio audio;
 
     internal class ChannelEntry
     {
@@ -216,10 +214,11 @@ class ConfigWindow : IDisposable
         set { visible = value; }
     }
 
-    public ConfigWindow(Configuration configuration, ChatLog chatLog, IDalamudPluginInterface pluginInterface)
+    public ConfigWindow(Configuration configuration, ChatLog chatLog, IDalamudPluginInterface pluginInterface, AlertAudio audio)
     {
         this.configuration = configuration;
         this.pluginInterface = pluginInterface;
+        this.audio = audio;
         this.chatLog = chatLog;
     }
 
@@ -266,23 +265,10 @@ class ConfigWindow : IDisposable
             ImGui.Checkbox("Show on start", ref localConfig.showOnStart);
             ImGui.Checkbox("Autoscroll on new message", ref localConfig.autoscroll);
 
-            ImGui.Text("Play sound on target message:");
-            ImGui.SameLine();
-            ImGui.SetNextItemWidth(150 * ImGuiHelpers.GlobalScale);
-
-            if (ImGui.BeginCombo("##AlertSoundsCombo", localConfig.soundAlert.ToName()))
-            {
-                foreach (var sound in ValidSounds)
-                {
-                    if (ImGui.Selectable($"{sound.ToName()}##AlertSoundsCombo"))
-                    {
-                        localConfig.soundAlert = sound;
-                        PlaySound.Play(sound);
-                    }
-                }
-
-                ImGui.EndCombo();
-            }
+            int tone = localConfig.soundAlert.ToIdx();
+            if (audio.Select("Target message", ref tone, false))
+                localConfig.soundAlert = SoundsExtensions.FromIdx(tone);
+            if (audio.Error.Length > 0) ImGui.TextWrapped(audio.Error);
 
             ImGui.Separator();
             ImGui.TextUnformatted("Timestamps");

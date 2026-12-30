@@ -48,6 +48,7 @@ public sealed class Scene
     public bool ExcludeOoc { get; set; }
     public bool MuteAlerts { get; set; }
     public bool NotifyPosts { get; set; }
+    public int Sound { get; set; } = -1;
     public long Ended { get; set; }
     public List<string> Members { get; set; } = new();
     public List<int> Channels { get; set; } = new() { (int)XivChatType.Say, (int)XivChatType.CustomEmote };
@@ -187,13 +188,14 @@ internal sealed class Recorder(Action<Scene> save, Configuration config, Action<
         if (Active?.Id == scene.Id) Active = HasChannel(scene) ? scene : null;
     }
 
-    internal void Options(Scene scene, bool exclude, bool mute, bool notify)
+    internal void Options(Scene scene, bool exclude, bool mute, bool notify, int? sound = null)
     {
         if (scene.Ended != 0) throw new InvalidOperationException("This scene has ended.");
-        var old = (scene.ExcludeOoc, scene.MuteAlerts, scene.NotifyPosts);
-        (scene.ExcludeOoc, scene.MuteAlerts, scene.NotifyPosts) = (exclude, mute, notify);
+        var old = (scene.ExcludeOoc, scene.MuteAlerts, scene.NotifyPosts, scene.Sound);
+        (scene.ExcludeOoc, scene.MuteAlerts, scene.NotifyPosts, scene.Sound) = (exclude, mute, notify, sound ?? scene.Sound);
         try { save(scene); }
-        catch { (scene.ExcludeOoc, scene.MuteAlerts, scene.NotifyPosts) = old; throw; }
+        catch { (scene.ExcludeOoc, scene.MuteAlerts, scene.NotifyPosts, scene.Sound) = old; throw; }
+        if (Active?.Id == scene.Id) Active = scene;
     }
 
     internal string KeyFor(ChatEntry entry)

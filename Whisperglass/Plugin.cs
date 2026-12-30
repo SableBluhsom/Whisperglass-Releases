@@ -23,6 +23,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly HistoryWindows history;
     private readonly SceneWindow scenes;
     private readonly Vigil vigil;
+    private readonly SeFunctions.AlertAudio audio;
     private readonly ResonanceWindow resonance;
     private readonly IObjectTable players;
     private uint localId;
@@ -38,9 +39,9 @@ public sealed class Plugin : IDalamudPlugin
         ICondition condition,
         ITargetManager targetManager,
         INotificationManager notificationManager,
-        IPluginLog pluginLog)
+        IPluginLog pluginLog, IGameConfig settings, IFramework framework)
         : this(pluginInterface, commandManager, objectTable, chatGui, condition, targetManager,
-            notificationManager, pluginLog, System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments)) { }
+            notificationManager, pluginLog, System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments), settings, framework) { }
 
     internal Plugin(
         IDalamudPluginInterface pluginInterface,
@@ -50,7 +51,7 @@ public sealed class Plugin : IDalamudPlugin
         ICondition condition,
         ITargetManager targetManager,
         INotificationManager notificationManager,
-        IPluginLog pluginLog, string documents)
+        IPluginLog pluginLog, string documents, IGameConfig? settings = null, IFramework? framework = null)
     {
         host = pluginInterface;
         configuration = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
@@ -63,14 +64,15 @@ public sealed class Plugin : IDalamudPlugin
         var folder = System.IO.Path.Combine(documents, "Whisperglass Logs");
         chatLog = new ChatLog(configuration, folder, pluginLog, pluginInterface.GetPluginConfigDirectory());
         players = objectTable;
-        resonance = new ResonanceWindow(chatLog, configuration, host, targetManager);
+        audio = new(settings, framework, pluginLog);
+        resonance = new ResonanceWindow(chatLog, configuration, host, targetManager, audio);
         vigil = new Vigil(chatLog, configuration, host, pluginLog);
-        scenes = new SceneWindow(chatLog, configuration, host, objectTable, targetManager);
+        scenes = new SceneWindow(chatLog, configuration, host, objectTable, targetManager, audio);
         history = new HistoryWindows(chatLog, configuration);
         archive = new ArchiveWindow(configuration, chatLog, host, pluginLog);
-        configWindow = new ConfigWindow(configuration, chatLog, pluginInterface);
+        configWindow = new ConfigWindow(configuration, chatLog, pluginInterface, audio);
         whisperglassWindow = new WhisperglassWindow(configuration, objectTable, pluginState, targetManager, notificationManager, chatLog, pluginInterface, configWindow);
-        chatListener = new ChatListener(configuration, pluginState, objectTable, chatGui, chatLog, targetManager, condition, notificationManager);
+        chatListener = new ChatListener(configuration, pluginState, objectTable, chatGui, chatLog, targetManager, condition, notificationManager, audio);
 
         this.commandManager = commandManager;
         this.commandManager.AddHandler(commandName, new CommandInfo(OnCommand)
@@ -91,6 +93,7 @@ public sealed class Plugin : IDalamudPlugin
         commandManager.RemoveHandler(commandName);
         commandManager.RemoveHandler("/wg");
         chatListener.Dispose();
+        audio.Dispose();
         host.UiBuilder.Draw -= DrawUI;
         host.UiBuilder.OpenConfigUi -= OpenSettings;
         host.UiBuilder.OpenMainUi -= OpenMain;

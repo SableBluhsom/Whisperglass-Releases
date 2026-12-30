@@ -1,4 +1,5 @@
 using Whisperglass;
+using Whisperglass.SeFunctions;
 using Dalamud.Game.Text;
 
 if (args.Contains("--scale")) { Scale.Run(); return; }
@@ -752,7 +753,7 @@ rs.View=0;
 using(var chat=new ChatLog(options,Path.Combine(root,"resonance"),null!))
 {
     var scene=chat.Store.CreateScene("Private rehearsal",b);
-    chat.Recorder.Options(scene,true,false,true);
+    chat.Recorder.Options(scene,true,false,true,29);
     chat.Recorder.Start(scene);
     var ooc=Post(b,"// note",0);
     chat.Add(b,ooc);
@@ -760,6 +761,7 @@ using(var chat=new ChatLog(options,Path.Combine(root,"resonance"),null!))
     chat.FlushForTests();
     Check(chat.Store.Recent(b).Count()==2 && chat.Store.Transcript(scene,0).Single().Body=="in scene",
         "scene excludes OOC without deleting archive originals");
+    Check(chat.Store.Scenes().Single().Sound == 29, "scene sound survives save");
     Check(chat.Store.Scenes().Single().ExcludeOoc && chat.Store.Scenes().Single().NotifyPosts,"scene settings persist");
     Check(signals.Receive(Post(b,"ordinary",0),scene,false,false,false,30000)?.Reason=="Scene" &&
         signals.Activity.ContainsKey(b),"scene alerts and participant activity");
@@ -774,4 +776,34 @@ Check(signals.Receive(example,null,false,false,false,69000)?.Pulse == true,
     "independent pinned title indicator");
 signals.ChangePlayer("");
 Check(signals.Inbox.Count==0 && signals.Activity.Count==0,"session clears at logout");
+var soundConfig = new Configuration { SoundAlerts = Sounds.Ring };
+var rules = soundConfig.Resonance;
+rules.Cooldown = 0;
+rules.Popups = true;
+rules.Sound = 3;
+rules.FullNameSound = 17;
+rules.NicknameSound = 18;
+rules.Keywords.Add(new Keyword { Text="rose", Sound=19 });
+rules.Keywords.Add(new Keyword { Text="thorn", Sound=20 });
+rules.Keywords.Add(new Keyword { Text="silent", Sound=0 });
+rules.Keywords.Add(new Keyword { Text="default", Sound=-1 });
+rules.Keywords.Add(new Keyword { Text="visual", Notify=false, Sound=21 });
+soundConfig.Styles[a] = new Configuration.Style { Nickname = "Moon" };
+var mixer = new Resonance(soundConfig);
+mixer.ChangePlayer(a);
+Sounds? Tone(string message, bool target=false, Scene? scene=null) =>
+    mixer.Receive(Post(b,message,0),scene,target,false,false,0)?.Sound;
+Check(Enumerable.Range(0,30).All(i => SoundsExtensions.FromIdx(i).ToIdx()==i), "sound choices round trip");
+Check(Tone(a)==Sounds.Gem && Tone("Moon")==Sounds.GruntAngry, "separate full name and nickname");
+Check(Tone("rose")==Sounds.LevelUp && Tone("thorn")==Sounds.PeasantAngry, "independent phrases");
+Check(Tone("thorn rose")==Sounds.LevelUp && Tone("rose "+a)==Sounds.Gem, "one sound in rule priority order");
+Check(Tone("default")==Sounds.Sound03 && Tone("ordinary",true)==Sounds.Ring, "default and custom target sound");
+Check(Tone("silent",true)==Sounds.None && Tone("visual")==null, "silence and highlight-only phrases");
+var soundingScene = new Scene { NotifyPosts=true, Sound=29 };
+Check(Tone("post",true,soundingScene)==Sounds.TrapCard && Tone("rose",true,soundingScene)==Sounds.LevelUp, "scene precedence");
+rules.Contacts[b] = new Contact { Sound=26, Priority=true };
+Check(Tone("rose",true,soundingScene)==Sounds.Warcraft339, "custom contact overrides overlapping matches");
+rules.Contacts[b].Muted=true;
+Check(Tone("rose",true,soundingScene)==null, "mute silences custom contact");
+Check(new Keyword().Sound==-1 && new Scene().Sound==-1 && new ResonanceSettings().FullNameSound==-1, "legacy choices inherit");
 Directory.Delete(root, true);

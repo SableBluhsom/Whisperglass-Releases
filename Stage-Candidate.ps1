@@ -16,7 +16,7 @@ $stage = Join-Path (Join-Path $PSScriptRoot 'Whisperglass\bin\candidates') ('can
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 $binary = Join-Path $stage 'latest.zip'
 Copy-Item -LiteralPath (Join-Path $build 'Whisperglass\latest.zip') -Destination $binary -Force
-$expected = @('Whisperglass.dll','Whisperglass.json','Whisperglass.deps.json','LiteDB.dll','LICENSE.txt','LiteDB-LICENSE.txt')
+$expected = @('Whisperglass.dll','Whisperglass.json','Whisperglass.deps.json','LiteDB.dll','LICENSE.txt','LiteDB-LICENSE.txt','NAudio.Core.dll','NAudio.Wasapi.dll','NAudio-LICENSE.txt')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead($binary)
 try {
@@ -29,7 +29,7 @@ try {
     }
 } finally { $zip.Dispose() }
 $source = Join-Path $stage 'Whisperglass-source.zip'
-git archive --format=zip --output=$source $head -- .editorconfig .gitignore LICENSE LiteDB-LICENSE.txt README.md repo.json CHANGELOG.md DEVELOPMENT.md RELEASE.md Stage-Candidate.ps1 Tests Whisperglass.sln Whisperglass
+git archive --format=zip --output=$source $head -- .editorconfig .gitignore LICENSE LiteDB-LICENSE.txt NAudio-LICENSE.txt README.md repo.json CHANGELOG.md DEVELOPMENT.md RELEASE.md Stage-Candidate.ps1 Tests Whisperglass.sln Whisperglass
 if ($LASTEXITCODE -ne 0) { throw 'Source packaging failed.' }
 $zip = [IO.Compression.ZipFile]::OpenRead($source)
 try {
@@ -42,7 +42,7 @@ $feed = Join-Path $stage 'repo.json'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'repo.json') -Destination $feed -Force
 $entry = Get-Content $feed -Raw | ConvertFrom-Json
 if (@($entry).Count -ne 1 -or $entry.AssemblyVersion -ne $version -or $entry.InternalName -ne $manifest.InternalName -or
-    $entry.DalamudApiLevel -ne $manifest.DalamudApiLevel -or $entry.RepoUrl -ne $manifest.RepoUrl -or
+    $entry.Author -ne $manifest.Author -or $entry.DalamudApiLevel -ne $manifest.DalamudApiLevel -or $entry.RepoUrl -ne $manifest.RepoUrl -or
     $entry.DownloadLinkInstall -ne $entry.DownloadLinkUpdate -or
     $entry.DownloadLinkInstall -ne ($manifest.RepoUrl + '/releases/download/v' + $assembly.Version.ToString(3) + '/latest.zip')) {
     throw 'Update repo.json to match the release before staging.'
