@@ -2,6 +2,10 @@
 
 [Installation and commands](README.md) · [GitHub releases](https://github.com/SableBluhsom/Whisperglass-Releases/releases)
 
+## 1.0.5
+
+- Your own messages now trigger matching name and keyword alerts by default. Turn this off in /wg resonance. Added Gold in slot 35. Renamed Warcraft 338 to Fairy Laugh and Warcraft 339 to Sexy Fairy. Existing alerts keep their sounds.
+
 ## 1.0.4
 
 - Fixed an audio library conflict that could prevent previews and alerts from playing when multiple plugins used Windows audio. All 34 sound slots and saved choices are unchanged.

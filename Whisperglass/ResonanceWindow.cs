@@ -62,6 +62,8 @@ internal sealed class ResonanceWindow(ChatLog log, Configuration config, IDalamu
 
     private void Keywords()
     {
+        bool own = Options.AlertOnOwnMatches;
+        if (ImGui.Checkbox("Alert when I type a matching name or keyword", ref own)) { Options.AlertOnOwnMatches = own; Changed(); }
         bool names = Options.Names;
         if (ImGui.Checkbox("Highlight my full name and nickname",ref names)) { Options.Names = names; Changed(); }
         var tint = ConfigWindow.ToVector3(Options.NameColor);

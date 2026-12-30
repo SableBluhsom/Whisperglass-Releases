@@ -95,17 +95,18 @@ internal class ChatListener : IDisposable
                 condition[ConditionFlag.OccupiedInCutSceneEvent], Environment.TickCount64);
             if (alert is not { } hit) return;
             audio.Play(hit.Sound);
+            string speaker = type == XivChatType.TellOutgoing ? signals.Self : playerName;
             if (hit.Pulse)
             {
                 var until = Environment.TickCount64 + 2000;
                 foreach (var window in configuration.Windows.Values)
-                    if (window.PlayerNames.Any(n => configuration.Current(n) == configuration.Current(playerName)))
+                    if (window.PlayerNames.Any(n => configuration.Current(n) == configuration.Current(speaker)))
                         window.PulseUntil = until;
             }
             if (hit.Popup) notifications.AddNotification(new Notification
             {
                 Title = "Whisperglass | " + hit.Reason,
-                Content = "New message from " + configuration.Display(playerName)
+                Content = "New message from " + configuration.Display(speaker)
             });
         }
     }

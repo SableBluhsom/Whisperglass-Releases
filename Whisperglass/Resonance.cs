@@ -33,6 +33,7 @@ public sealed class ResonanceSettings
     public string ExtraOoc { get; set; } = "";
     public int View { get; set; }
     public bool Names { get; set; } = true;
+    public bool AlertOnOwnMatches { get; set; } = true;
     public int FullNameSound { get; set; } = -1;
     public int NicknameSound { get; set; } = -1;
     public bool OocTint { get; set; } = true;
@@ -154,16 +155,19 @@ internal sealed class Resonance(Configuration config)
         {
             if (Awaiting.Count >= 64) Awaiting.Remove(Awaiting.Keys.First());
             Awaiting[sender] = e.Time;
-            return null;
+            if (Settings.Contacts.TryGetValue(sender, out var recipient) && recipient.Muted) return null;
+            sender = config.Current(self);
         }
         if (e.Type == XivChatType.TellIncoming) Awaiting.Remove(sender);
-        if (sender == config.Current(self) || sender.Length == 0 || self.Length == 0 || !Visible(e)) return null;
+        if (sender.Length == 0 || self.Length == 0 || !Visible(e)) return null;
+        bool own = sender == config.Current(self);
+        if (own && (!Settings.AlertOnOwnMatches || e.Reason.Length == 0)) return null;
         Settings.Contacts.TryGetValue(sender, out var contact);
         if (contact?.Muted == true || scene?.MuteAlerts == true) return null;
         var reason = e.Reason;
-        if (contact?.Priority == true) reason = "Priority";
-        if (scene?.NotifyPosts == true) reason = "Scene";
-        bool legacy = target && e.Type != XivChatType.TellIncoming;
+        if (!own && contact?.Priority == true) reason = "Priority";
+        if (!own && scene?.NotifyPosts == true) reason = "Scene";
+        bool legacy = !own && target && e.Type != XivChatType.TellIncoming;
         if (reason.Length == 0 && !legacy) return null;
         if (reason.Length > 0)
         {
@@ -173,10 +177,10 @@ internal sealed class Resonance(Configuration config)
         if ((Settings.QuietCombat && combat) || (Settings.QuietCutscene && cutscene)) return null;
         if (cooldown.TryGetValue(sender, out long previous) && now - previous < Settings.Cooldown * 1000L) return null;
         Sounds sound = legacy ? config.GetEffectiveAlertSound() : SoundsExtensions.FromIdx(Settings.Sound);
-        if (scene is { NotifyPosts: true, Sound: >= 0 and <= SoundsExtensions.Last })
+        if (!own && scene is { NotifyPosts: true, Sound: >= 0 and <= SoundsExtensions.Last })
             sound = SoundsExtensions.FromIdx(scene.Sound);
         if (e.AlertSound >= 0) sound = SoundsExtensions.FromIdx(e.AlertSound);
-        if (contact is { Sound: >= 0 and <= SoundsExtensions.Last }) sound = SoundsExtensions.FromIdx(contact.Sound);
+        if (!own && contact is { Sound: >= 0 and <= SoundsExtensions.Last }) sound = SoundsExtensions.FromIdx(contact.Sound);
         bool popup = reason.Length > 0 && Settings.Popups;
         bool pulse = reason.Length > 0 && Settings.Pulse;
         if (!popup && !pulse && sound is Sounds.None or Sounds.Unknown) return null;

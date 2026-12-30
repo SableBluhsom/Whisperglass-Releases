@@ -32,11 +32,13 @@ If you already have a development copy, pause any active recording, verify a bac
 
 Open `/wg resonance` and expand **Mentions and keywords**. Choose a sound for your full name, nickname, or any phrase with **Alert** enabled. Use **Test** to preview it. Under **Notifications and priority characters**, set the default sound or override it for an individual speaker.
 
+Your own messages, including outgoing tells, trigger name and keyword alerts on enabled channels. Clear **Alert when I type a matching name or keyword** to disable this. Your own matches use the selected name or keyword sound, then the default. Your cooldown is separate from other speakers. Mutes and quiet modes still apply.
+
 For target messages, open **Menu > Settings**. For a scene, enable **Alert on posts** in `/wg scenes` and select a sound.
 
 One message plays at most one sound. Whisperglass checks the character first, then the full name, nickname, phrases in list order, scene, target, and global default. **Default** falls through to the next choice. **None** keeps the matching alert silent. Muting a character or scene suppresses all its alerts.
 
-The 16 original slots now play new tones. The 18 custom clips follow them in the list. Alerts and previews use the Windows default output and follow FFXIV’s Master and Sound Effects sliders and mute switches through software volume control. The System Sounds slider has no effect.
+The 16 original slots now play new tones. The 19 custom clips follow them in the list. Alerts and previews use the Windows default output and follow FFXIV’s Master and Sound Effects sliders and mute switches through software volume control. The System Sounds slider has no effect.
 
 ## Conversations and scenes
 

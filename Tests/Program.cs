@@ -729,9 +729,9 @@ Check(signals.Receive(example,null,false,false,false,1)?.Reason=="Mention","ment
 Check(signals.Receive(example,null,false,false,false,500)==null,"cooldown");
 Check(signals.Receive(example,null,false,true,false,7000)==null &&
     signals.Receive(example,null,false,false,true,8000)==null,"combat and cutscene suppression");
-Check(signals.Receive(Post(a,"bridge",0),null,false,false,false,9000)==null &&
+Check(signals.Receive(Post(a,"bridge",0),null,false,false,false,9000)?.Reason=="Keyword" &&
     signals.Receive(new ChatEntry(b,"bridge",XivChatType.Say,time,true),null,false,false,false,9000)==null,
-    "no alerts on self or history");
+    "alert on live self matches but never history");
 Check(signals.Receive(Post(b,"bridge",0),null,false,false,false,9000)?.Reason=="Keyword","cooldown expiry");
 rs.Contacts[b] = new Contact {Priority=true,Sound=3};
 Check(signals.Receive(Post(b,"ordinary",0),null,false,false,false,15000)?.Sound == Whisperglass.SeFunctions.Sounds.Sound03,
@@ -791,9 +791,10 @@ rules.Keywords.Add(new Keyword { Text="visual", Notify=false, Sound=21 });
 soundConfig.Styles[a] = new Configuration.Style { Nickname = "Moon" };
 var mixer = new Resonance(soundConfig);
 mixer.ChangePlayer(a);
+long clock = 0;
 Sounds? Tone(string message, bool target=false, Scene? scene=null) =>
-    mixer.Receive(Post(b,message,0),scene,target,false,false,0)?.Sound;
-Check(Enumerable.Range(0,30).All(i => SoundsExtensions.FromIdx(i).ToIdx()==i), "sound choices round trip");
+    mixer.Receive(Post(b,message,0),scene,target,false,false,clock)?.Sound;
+Check(Enumerable.Range(0,SoundsExtensions.Last+1).All(i => SoundsExtensions.FromIdx(i).ToIdx()==i), "sound choices round trip");
 Check(Tone(a)==Sounds.Gem && Tone("Moon")==Sounds.GruntAngry, "separate full name and nickname");
 Check(Tone("rose")==Sounds.LevelUp && Tone("thorn")==Sounds.PeasantAngry, "independent phrases");
 Check(Tone("thorn rose")==Sounds.LevelUp && Tone("rose "+a)==Sounds.Gem, "one sound in rule priority order");
@@ -801,6 +802,27 @@ Check(Tone("default")==Sounds.Sound03 && Tone("ordinary",true)==Sounds.Ring, "de
 Check(Tone("silent",true)==Sounds.None && Tone("visual")==null, "silence and highlight-only phrases");
 var soundingScene = new Scene { NotifyPosts=true, Sound=29 };
 Check(Tone("post",true,soundingScene)==Sounds.TrapCard && Tone("rose",true,soundingScene)==Sounds.LevelUp, "scene precedence");
+rules.Keywords.Add(new Keyword { Text="gold", Sound=35 });
+int beforeOwn = mixer.Inbox.Count;
+Check(mixer.Receive(Post(a,"gold gold",0),soundingScene,true,false,false,0)?.Sound == Sounds.Gold &&
+    mixer.Inbox.Count == beforeOwn+1, "one own keyword alert even for repeated matches");
+Check(mixer.Receive(Post(a,"ordinary",0),soundingScene,true,false,false,0)==null &&
+    mixer.Receive(Post(a,"visual",0),null,false,false,false,0)==null, "no self target, scene or highlight-only alerts");
+Check(mixer.Receive(Post(a,"Moon",0,XivChatType.Party),null,false,false,false,0)?.Sound==Sounds.GruntAngry &&
+    mixer.Receive(Post(a,a,0,XivChatType.Yell),null,false,false,false,0)?.Sound==Sounds.Gem, "own nickname and name in party and yell");
+rules.AlertOnOwnMatches=false;
+Check(mixer.Receive(Post(a,"gold",0),null,false,false,false,0)==null && Tone("gold")==Sounds.Gold, "own match opt-out");
+rules.AlertOnOwnMatches=true;
+rules.Cooldown=5;
+clock = 10000;
+Check(mixer.Receive(Post(b,"gold",0,XivChatType.TellOutgoing),null,false,false,false,clock++)?.Sound==Sounds.Gold &&
+    mixer.Awaiting.ContainsKey(b) && mixer.Inbox.Last().Sender==a &&
+    mixer.Receive(Post(a,"gold",0),null,false,false,false,clock++)==null &&
+    mixer.Receive(Post(b,"gold",0,XivChatType.TellIncoming),null,false,false,false,clock++)?.Sound==Sounds.Gold,
+    "outgoing keyword uses own cooldown and preserves recipient reply alerts");
+rules.Cooldown=0;
+Check(mixer.Receive(Post(a,"gold",0),new Scene { MuteAlerts=true },false,false,false,clock)==null &&
+    mixer.Receive(Post(a,"gold",0),null,false,true,false,clock)==null, "own matches respect mute and quiet mode");
 rules.Contacts[b] = new Contact { Sound=26, Priority=true };
 Check(Tone("rose",true,soundingScene)==Sounds.Warcraft339, "custom contact overrides overlapping matches");
 rules.Contacts[b].Muted=true;
