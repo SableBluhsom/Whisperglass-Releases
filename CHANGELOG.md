@@ -2,6 +2,10 @@
 
 [Installation and commands](README.md) · [GitHub releases](https://github.com/SableBluhsom/Whisperglass-Releases/releases)
 
+## 1.0.7
+
+- Release builds now omit embedded debug symbols and local build paths. Update to replace the previous plugin binary. Settings and archives are unchanged.
+
 ## 1.0.6
 
 - Only keywords with Alert enabled play sounds by default. Ordinary target messages, mentions, priority speakers and scene posts stay silent unless a keyword matches.

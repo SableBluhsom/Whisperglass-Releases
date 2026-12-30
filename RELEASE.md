@@ -1,12 +1,6 @@
-# Whisperglass 1.0.6
+# Whisperglass 1.0.7
 
-Only keywords with Alert enabled play sounds by default. Ordinary target messages, mentions, priority speakers and scene posts stay silent unless a keyword matches.
-
-Open **/wg resonance > Mentions and keywords**. Leave **Play sounds only for keywords** checked. Add a phrase, enable **Alert**, choose its sound and use **Test** to preview it. Add a name as a phrase if you want it to make a sound. Your own matches count by default.
-
-Whisperglass checks live messages in channels enabled under **Menu > Settings > Chat channels**. Window filters and scene recording selections do not narrow keyword scanning. Mutes, the IC/OOC view, quiet modes and speaker cooldowns still apply.
-
-A message plays at most one sound. The first matching alert phrase with an explicit choice wins. **None** silences the match. **Default** uses the next matching choice or the default keyword sound. Visual notifications remain available. Clear **Play sounds only for keywords** to restore the saved name, character, target and scene sound settings.
+Release builds now omit embedded debug symbols and local build paths. Update to replace the previous plugin binary. Settings and archives are unchanged.
 
 ## Installation and upgrades
 

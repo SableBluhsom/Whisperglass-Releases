@@ -1,3 +1,4 @@
+#requires -Version 7.0
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 if (git status --porcelain) { throw 'Commit the intended changes before staging.' }
@@ -12,6 +13,31 @@ if (!$version -or $manifest.AssemblyVersion -ne $version -or $manifest.InternalN
 }
 $assembly = [Reflection.AssemblyName]::GetAssemblyName((Join-Path $build 'Whisperglass.dll'))
 if ($assembly.Name -ne 'Whisperglass' -or $assembly.Version.ToString() -ne $version) { throw 'Assembly mismatch.' }
+$pluginBytes = [IO.File]::ReadAllBytes((Join-Path $build 'Whisperglass.dll'))
+$stream = [IO.MemoryStream]::new($pluginBytes, $false)
+try {
+    $pe = [System.Reflection.PortableExecutable.PEReader]::new($stream)
+    try {
+        foreach ($record in $pe.ReadDebugDirectory()) {
+            if ($record.Type -in @('CodeView','EmbeddedPortablePdb')) {
+                throw 'Plugin contains debug symbols or a symbol path. Check the compiler settings.'
+            }
+        }
+    } finally { $pe.Dispose() }
+} finally { $stream.Dispose() }
+$byteView = [Text.Encoding]::GetEncoding(28591)
+$contents = $byteView.GetString($pluginBytes)
+foreach ($root in @($PSScriptRoot, [Environment]::GetFolderPath('UserProfile'))) {
+    if ($root.Length -lt 4) { continue }
+    foreach ($path in @($root, $root.Replace('\','/'))) {
+        foreach ($encoding in @([Text.Encoding]::UTF8, [Text.Encoding]::Unicode)) {
+            $needle = $byteView.GetString($encoding.GetBytes($path))
+            if ($contents.Contains($needle, [StringComparison]::OrdinalIgnoreCase)) {
+                throw 'Local build path detected in the plugin.'
+            }
+        }
+    }
+}
 $stage = Join-Path (Join-Path $PSScriptRoot 'Whisperglass\bin\candidates') ('candidate-' + $head.Substring(0,7))
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 $binary = Join-Path $stage 'latest.zip'

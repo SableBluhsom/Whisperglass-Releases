@@ -3,7 +3,7 @@
   <PropertyGroup>
     <Authors>SableBluhsom</Authors>
     <Company></Company>
-    <Version>1.0.6.0</Version>
+    <Version>1.0.7.0</Version>
     <Description>Follow conversations, record scenes and search a local roleplay archive.</Description>
     <Copyright></Copyright>
     <PackageProjectUrl>https://github.com/SableBluhsom/Whisperglass-Releases</PackageProjectUrl>
@@ -17,6 +17,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <PathMap>$(MSBuildProjectDirectory)=/_/Whisperglass</PathMap>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
