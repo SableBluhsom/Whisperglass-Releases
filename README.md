@@ -1,6 +1,14 @@
 # Whisperglass
 
-Follow several FFXIV conversations at once, record roleplay scenes, and find past messages by character, date, or keyword. Whisperglass runs in Dalamud API 15 and stores your archive locally.
+An elegant roleplay companion for chat tracking, scene recording, searchable history, and personalized alerts.
+
+Whisperglass brings your roleplay conversations together in one beautifully customizable interface. Follow multiple characters, pin conversations, record scenes, and rediscover past encounters through a searchable local archive.
+
+Featuring personalized keyword alerts, custom sounds, character styling, bookmarks, private notes, IC/OOC filtering, and seamless Snooper history imports.
+
+Your conversations remain stored locally, with built-in backup and recovery tools.
+
+*Every whisper preserved. Every story remembered.*
 
 [Download the latest release](https://github.com/SableBluhsom/Whisperglass-Releases/releases/latest) · [Changelog](CHANGELOG.md) · [Build and test](DEVELOPMENT.md)
 
@@ -61,4 +69,4 @@ Open `/wg perf` and expand **Backups and recovery** to verify a backup or recove
 
 Independent derivative of [Snooper 1.6.0.0](https://codeberg.org/Linneris/dalamud-snooper) by Vielle Janlenoux and contributors, revision 406aa70. Modified by SableBluhsom on 2026-12-30 under [GNU GPL v3](LICENSE), without warranty. [LiteDB](LiteDB-LICENSE.txt), [NAudio](NAudio-LICENSE.txt) and [System.Numerics.Tensors](Tensors-LICENSE.txt) are distributed under MIT.
 
-ChatAlerts attribution for the original sound code: (c) 2021 Ottermandias (ChatAlerts)
+Sounds.cs includes work from ChatAlerts. (c) 2021 Ottermandias (ChatAlerts)

@@ -1,6 +1,14 @@
-# Whisperglass 1.0.7
+# Whisperglass 1.0.8
 
-Release builds now omit embedded debug symbols and local build paths. Update to replace the previous plugin binary. Settings and archives are unchanged.
+An elegant roleplay companion for chat tracking, scene recording, searchable history, and personalized alerts.
+
+Whisperglass brings your roleplay conversations together in one beautifully customizable interface. Follow multiple characters, pin conversations, record scenes, and rediscover past encounters through a searchable local archive.
+
+Featuring personalized keyword alerts, custom sounds, character styling, bookmarks, private notes, IC/OOC filtering, and seamless Snooper history imports.
+
+Your conversations remain stored locally, with built-in backup and recovery tools.
+
+Every whisper preserved. Every story remembered.
 
 ## Installation and upgrades
 

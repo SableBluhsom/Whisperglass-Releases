@@ -3,8 +3,8 @@
   <PropertyGroup>
     <Authors>SableBluhsom</Authors>
     <Company></Company>
-    <Version>1.0.7.0</Version>
-    <Description>Follow conversations, record scenes and search a local roleplay archive.</Description>
+    <Version>1.0.8.0</Version>
+    <Description>An elegant roleplay companion for chat tracking, scene recording, searchable history, and personalized alerts.</Description>
     <Copyright></Copyright>
     <PackageProjectUrl>https://github.com/SableBluhsom/Whisperglass-Releases</PackageProjectUrl>
   </PropertyGroup>

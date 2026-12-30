@@ -1,8 +1,8 @@
 {
   "Author": "SableBluhsom",
   "Name": "Whisperglass",
-  "Punchline": "Pin conversations and search a local roleplay archive.",
-  "Description": "Use /wg for conversations, /wg history [name] for read-only player history, /wg archive for search and imports, /wg scenes for roleplay, /wg resonance for alerts and /wg perf for backups and performance. Chat and backups are stored locally without encryption. Independent GPLv3 derivative of Snooper.",
+  "Punchline": "An elegant roleplay companion for chat tracking, scene recording, searchable history, and personalized alerts.",
+  "Description": "Whisperglass brings your roleplay conversations together in one beautifully customizable interface. Follow multiple characters, pin conversations, record scenes, and rediscover past encounters through a searchable local archive.\n\nFeaturing personalized keyword alerts, custom sounds, character styling, bookmarks, private notes, IC/OOC filtering, and seamless Snooper history imports.\n\nYour conversations remain stored locally, with built-in backup and recovery tools.\n\nEvery whisper preserved. Every story remembered.",
   "InternalName": "Whisperglass",
   "ApplicableVersion": "any",
   "RepoUrl": "https://github.com/SableBluhsom/Whisperglass-Releases",

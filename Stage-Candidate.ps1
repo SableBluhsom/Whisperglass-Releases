@@ -68,6 +68,7 @@ $feed = Join-Path $stage 'repo.json'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'repo.json') -Destination $feed -Force
 $entry = Get-Content $feed -Raw | ConvertFrom-Json
 if (@($entry).Count -ne 1 -or $entry.AssemblyVersion -ne $version -or $entry.InternalName -ne $manifest.InternalName -or
+    $entry.Punchline -cne $manifest.Punchline -or $entry.Description -cne $manifest.Description -or
     $entry.Author -ne $manifest.Author -or $entry.DalamudApiLevel -ne $manifest.DalamudApiLevel -or $entry.RepoUrl -ne $manifest.RepoUrl -or
     $entry.DownloadLinkInstall -ne $entry.DownloadLinkUpdate -or
     $entry.DownloadLinkInstall -ne ($manifest.RepoUrl + '/releases/download/v' + $assembly.Version.ToString(3) + '/latest.zip')) {
